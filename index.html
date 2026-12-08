@@ -59,9 +59,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 </style>
 <div id="hud" class="hidden">
   <div class="side l" id="p0"><div class="nmRow"><div class="nm"></div><div class="ccount" id="cc0"></div></div><div class="slots"></div></div>
-  <div class="av" id="a0"><span></span></div>
+  <div class="av" id="a0"><span></span><div class="backs" id="bk0"></div></div>
   <div id="mid"><canvas id="rackIcon" width="144" height="120"></canvas></div>
-  <div class="av" id="a1"><span></span></div>
+  <div class="av" id="a1"><span></span><div class="backs" id="bk1"></div></div>
   <div class="side r" id="p1"><div class="nmRow"><div class="nm"></div><div class="ccount" id="cc1"></div></div><div class="slots"></div></div>
 </div>
 <div id="status" class="hidden"></div>
@@ -151,6 +151,16 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #condClose{display:block;margin:0 auto;min-height:50px;font-size:19px;padding:6px 34px;border-radius:999px}
 @media(max-height:520px){.condBox{padding:10px 16px 12px;border-radius:24px;max-height:96vh}.condRow{padding:4px 10px;margin-bottom:5px;border-radius:16px}.condRow i{width:34px;height:34px;font-size:19px}.condRow b{font-size:15px}.condRow p{font-size:12.5px}.condBox h2{font-size:21px;margin-bottom:6px}.condChips{margin:2px 0 6px}.condChips span{font-size:12px;padding:3px 10px}#condClose{min-height:38px;font-size:16px}#power{top:calc(var(--condB,120px));height:calc(100vh - var(--condB,120px) - 8px)}}
 .cardsField{margin-bottom:12px}.cardsSeg button.on{background:linear-gradient(#9a63ff,#6a2fe0);box-shadow:inset 0 0 0 2px #fff;color:#fff}
+.backs{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);display:flex;justify-content:center;pointer-events:none}
+.mback{width:30px;height:42px;margin:0 -5px;border-radius:7px;display:grid;place-items:center;font:normal 22px 'Secular One',sans-serif;color:#fff;-webkit-text-stroke:.14em #1a0638;paint-order:stroke fill;
+ background:radial-gradient(120% 90% at 50% 30%,#b58cff,#7a3cf0 55%,#3d148f);box-shadow:inset 0 0 0 2.5px #fff,0 4px 8px rgba(0,0,0,.55);transform:rotate(calc(var(--r) * 1deg)) translateY(calc(var(--y) * 1px));transition:transform .2s}
+@media(max-width:760px),(max-height:520px){.mback{width:20px;height:28px;font-size:14px;border-radius:5px;margin:0 -3px}.backs{top:calc(100% + 3px)}}
+.cardBack{position:absolute;inset:0;border-radius:1.35em;display:grid;place-items:center;font:normal 3.2em 'Secular One',sans-serif;color:#fff;-webkit-text-stroke:.08em #1a0638;paint-order:stroke fill;
+ background:radial-gradient(120% 90% at 50% 30%,#b58cff,#7a3cf0 55%,#3d148f);box-shadow:inset 0 0 0 .26em #fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg)}
+.flyCard{position:fixed;left:0;top:0;z-index:7;pointer-events:none;perspective:900px;transform-origin:50% 50%}
+.flyCard .cinner{position:absolute;inset:0;transform-style:preserve-3d}
+.flyCard .chint{display:none}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:6;pointer-events:none}
 #cardWhy{min-height:18px;font-size:14px;color:#ffd21f;font-weight:600;text-align:center}
 </style>
 <div id="hand" class="hidden"></div>
@@ -163,6 +173,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   <div class="condChips"><span>Max 3 cards</span><span>1 card per turn</span><span>Not on the break</span></div>
   <button class="btn pri" id="condClose">Got it</button>
 </div></div>
+<canvas id="fx"></canvas>
 <div id="cardView" class="hidden"><div id="bigWrap"><div id="bigCard"></div><div id="cardBtns"><button class="btn" id="cardFlip">Flip (Q)</button><button class="btn pri" id="cardUse">Use (E)</button><button class="btn" id="cardClose">Close</button></div><div id="cardWhy"></div></div></div>
 <div id="emotes" class="hidden"><button data-e="Nice shot!">Nice shot!</button><button data-e="Good luck">Good luck</button><button data-e="Oops">Oops</button><button data-e="GG">GG</button></div>
 
@@ -235,7 +246,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big b" data-go="sOnline">Play 8 Pool<br>Online</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 19</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 20</div>
     </div>
     <div class="scr hidden" id="sOffline">
       <h2>Play Offline</h2>
@@ -437,7 +448,7 @@ function applyShot(B, s) {
 }
 
 function moving(B) {
-  for (const b of B) if (b.on && (b.vx || b.vy || b.wz || b.wx || b.wy)) return true;
+  for (const b of B) if (b.on && (b.vx || b.vy || b.wz || b.wx || b.wy || b.hold > 0 || b.z > 0)) return true;
   return false;
 }
 
@@ -445,6 +456,24 @@ function stepWorld(B, dt, ev, snd) {
   const n = B.length;
   for (let i = 0; i < n; i++) {
     const b = B[i]; if (!b.on) continue;
+    if (b.hold > 0) {
+      // caught in a pocket net: it sits there, then the net flings it back out and up
+      b.hold -= dt;
+      if (b.hold <= 0) { b.hold = 0; b.vx = b.lvx; b.vy = b.lvy; b.z = .01; b.vz = NET_VZ; b.wx = b.vy / R; b.wy = -b.vx / R; if (snd) snd('web', 2500, b.x); }
+      continue;
+    }
+    if (b.z > 0) {
+      // in the air: it flies over balls and cushions until it lands on the cloth
+      b.x += b.vx * dt; b.y += b.vy * dt; b.vz -= GRAV * dt; b.z += b.vz * dt;
+      b.rx += b.wx * dt; b.ry += b.wy * dt;
+      if (b.z <= 0) {
+        const onBall = B.some(o => o !== b && o.on && !(o.z > 0) && !(o.hold > 0) && (o.x - b.x) ** 2 + (o.y - b.y) ** 2 < 4 * R * R);
+        if (onBall) { b.z = .01; b.vz = 420; }                                   // landed on a ball: hop off it
+        else if (b.vz < -380) { b.z = .01; b.vz = -b.vz * .32; b.vx *= .9; b.vy *= .9; if (snd) snd('land', -b.vz * 3, b.x); }  // small bounce
+        else { if (snd) snd('land', -b.vz * 2, b.x); b.z = 0; b.vz = 0; b.wx = b.vy / R; b.wy = -b.vx / R; }
+      }
+      continue;
+    }
     const vx = b.vx, vy = b.vy;
     const ux = vx + R * b.wy, uy = vy - R * b.wx, us = Math.sqrt(ux * ux + uy * uy);
     if (us > 2) {
@@ -465,9 +494,9 @@ function stepWorld(B, dt, ev, snd) {
   // ball-ball
   const D2 = 4 * R * R;
   for (let i = 0; i < n; i++) {
-    const a = B[i]; if (!a.on) continue;
+    const a = B[i]; if (!a.on || a.hold > 0 || a.z > 0) continue;
     for (let j = i + 1; j < n; j++) {
-      const b = B[j]; if (!b.on) continue;
+      const b = B[j]; if (!b.on || b.hold > 0 || b.z > 0) continue;
       const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
       if (d2 >= D2) continue;
       const d = Math.sqrt(d2) || 1e-6, nx = dx / d, ny = dy / d;
@@ -493,7 +522,7 @@ function stepWorld(B, dt, ev, snd) {
   // cushions + pockets
   const lim = R + 2;
   for (let i = 0; i < n; i++) {
-    const b = B[i]; if (!b.on) continue;
+    const b = B[i]; if (!b.on || b.hold > 0 || b.z > 0) continue;
     if (Math.abs(b.x) > HL - lim || Math.abs(b.y) > HW - lim) {
       for (const s of TABLE.segs) {
         let t = (b.x - s.ax) * s.dx + (b.y - s.ay) * s.dy; t = t < 0 ? 0 : t > s.len ? s.len : t;
@@ -521,12 +550,7 @@ function stepWorld(B, dt, ev, snd) {
       const p = TABLE.pockets[k], dx = b.x - p.x, dy = b.y - p.y;
       if (dx * dx + dy * dy < p.r * p.r) {
         if (WEBS.has(k)) {
-          // the net catches it and pushes it gently back onto the table, through the pocket mouth
-          const sp = Math.hypot(b.vx, b.vy);
-          let nx = p.mx - p.x, ny = p.my - p.y; const d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d;
-          const out = Math.min(360, 110 + sp * .08);
-          b.x = p.mx; b.y = p.my; b.vx = nx * out; b.vy = ny * out; b.wx = b.wy = b.wz = 0;
-          if (snd && sp > 40) snd('web', sp, b.x);
+          catchInNet(b, p, snd);
           break;
         }
         sinkBall(b, k, ev, snd); break;
@@ -535,10 +559,26 @@ function stepWorld(B, dt, ev, snd) {
     if (b.on && (Math.abs(b.x) > HL + 20 || Math.abs(b.y) > HW + 20)) {
       let best = 0, bd = 1e12;
       TABLE.pockets.forEach((p, k) => { const d = (b.x - p.x) ** 2 + (b.y - p.y) ** 2; if (d < bd) { bd = d; best = k; } });
-      if (WEBS.has(best)) { const p = TABLE.pockets[best]; let nx = p.mx - p.x, ny = p.my - p.y; const d = Math.hypot(nx, ny) || 1; b.x = p.mx; b.y = p.my; b.vx = nx / d * 140; b.vy = ny / d * 140; b.wx = b.wy = b.wz = 0; }
+      if (WEBS.has(best)) catchInNet(b, TABLE.pockets[best], snd);
       else sinkBall(b, best, ev, snd);
     }
   }
+}
+// a pocket net catches the ball: it drops into the middle of the net, waits, then gets flung
+// back the way it came and up into the air, landing back on the cloth
+const NET_HOLD = 2, NET_VZ = 1700;
+function catchInNet(b, p, snd) {
+  const sp = Math.hypot(b.vx, b.vy);
+  let mx = p.mx - p.x, my = p.my - p.y; const md = Math.hypot(mx, my) || 1; mx /= md; my /= md;
+  let dx = mx, dy = my;
+  if (sp > 1) { dx = -b.vx / sp + mx; dy = -b.vy / sp + my; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; }
+  let vh = 1250 + Math.min(500, sp * .12);
+  const T = 2 * NET_VZ / GRAV, inside = (x, y) => Math.abs(x) < HL - R - 30 && Math.abs(y) < HW - R - 30;
+  if (!inside(p.x + dx * vh * T, p.y + dy * vh * T)) { dx = mx; dy = my; }
+  while (vh > 400 && !inside(p.x + dx * vh * T, p.y + dy * vh * T)) vh *= .85;
+  b.x = p.x; b.y = p.y; b.vx = b.vy = b.wx = b.wy = b.wz = 0; b.z = 0; b.vz = 0;
+  b.hold = NET_HOLD; b.lvx = dx * vh; b.lvy = dy * vh;
+  if (snd) snd('web', sp, b.x);
 }
 function sinkBall(b, k, ev, snd) {
   const sp = Math.hypot(b.vx, b.vy);
@@ -1075,18 +1115,27 @@ function ballIcon(n, size) {
   const url = e.cv.toDataURL(); delete ballCache[n]; return url;
 }
 
-function drawBalls(g, B, now) {
+function drawBalls(g, B, now, held) {
   const px = view.sc * view.dpr;
+  // held: draw only the balls caught in a pocket net (called from under the net cords)
+  B = B.filter(b => held ? b.on && b.hold > 0 : !(b.on && b.hold > 0));
   // shadows: a soft one just below-right, and a dark contact patch right under the ball
   for (const b of B) {
+    if (held) continue;
     if (!b.on && !(b.sink >= 0 && b.sink < 1)) continue;
-    const k = b.on ? 1 : 1 - b.sink;
-    g.globalAlpha = .45 * k; g.drawImage(view.shadow, b.x + R * .3 - R * 1.25, b.y + R * .42 - R * 1.2, R * 2.5, R * 2.4);
-    g.globalAlpha = .55 * k; g.drawImage(view.shadow, b.x + R * .12 - R * .95, b.y + R * .16 - R * .95, R * 1.9, R * 1.9);
+    const k = b.on ? 1 : 1 - b.sink, z = b.on && b.z > 0 ? b.z : 0, f = 1 / (1 + z / 120), sx = b.x + z * .45, sy = b.y + z * .6;
+    g.globalAlpha = .45 * k * f; g.drawImage(view.shadow, sx + R * .3 - R * 1.25, sy + R * .42 - R * 1.2, R * 2.5, R * 2.4);
+    if (!z) { g.globalAlpha = .55 * k; g.drawImage(view.shadow, b.x + R * .12 - R * .95, b.y + R * .16 - R * .95, R * 1.9, R * 1.9); }
   }
   g.globalAlpha = 1;
   for (const b of B) {
     let x = b.x, y = b.y, s = 1, a = 1, sinkT = -1, ho = null;
+    if (b.on && b.z > 0) s = 1 + b.z / 230;                   // flying: bigger as it gets closer to the camera
+    if (held) {                                              // sagging in the net, bobbing a little
+      let k = 0, bd = 1e12; TABLE.pockets.forEach((p, i) => { const d = (p.x - b.x) ** 2 + (p.y - b.y) ** 2; if (d < bd) { bd = d; k = i; } });
+      const h = holeOf(TABLE.pockets[k]), t = (now || 0) * 9;
+      x = h.x + Math.sin(t) * 2.5; y = h.y + Math.cos(t * .8) * 2.5; s = .9 + Math.sin(t * 1.3) * .025;
+    }
     if (!b.on) {
       if (!(b.sink >= 0 && b.sink < 1)) continue;
       ho = holeOf(TABLE.pockets[b.pk]); const t = b.sink; sinkT = t;
@@ -1110,6 +1159,7 @@ function drawBalls(g, B, now) {
       g.globalAlpha = Math.min(.92, sinkT * 1.3); g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, w / 2 * .96, 0, Math.PI * 2); g.fill();
       g.restore();
     } else g.drawImage(e.cv, x - w / 2, y - w / 2, w, w);
+    if (held) { g.globalAlpha = .18; g.fillStyle = '#0a0614'; g.beginPath(); g.arc(x, y, w / 2 * .97, 0, Math.PI * 2); g.fill(); }
   }
   g.globalAlpha = 1;
 }
@@ -1186,6 +1236,7 @@ function physSound(kind, sp, x) {
   if (kind === 'click') { const v = Math.pow(Math.min(1, sp / 3200), .75); if (v > .02) play('click', v * 1.1, .92 + Math.random() * .16, pan); }
   else if (kind === 'rail') { const v = Math.pow(Math.min(1, sp / 3000), .8); if (v > .03) play('rail', v * 1.2, .9 + Math.random() * .2, pan); }
   else if (kind === 'web') { play('web', .5 + Math.min(.5, sp / 4000), .75, pan); }
+  else if (kind === 'land') { const v = Math.min(1, sp / 2500); if (v > .05) play('rail', .35 + v * .8, .72, pan); }
   else if (kind === 'pocket') { play('pocket', .55 + Math.min(.6, sp / 3000), .95 + Math.random() * .1, pan); play('gutter', .32, 1, pan, .55); }
 }
 
@@ -1511,9 +1562,12 @@ function renderHand() {
 }
 function updateCardCounts() {
   // the other player only sees how many cards you hold
+  const shown = game.mode === 'practice' ? -2 : myHandIndex();
   [0, 1].forEach(i => {
-    const n = (game.S && game.S.hands && game.S.hands[i] || []).length, el = $('cc' + i);
-    if (el) el.innerHTML = Array.from({ length: n }, () => '<i></i>').join('');
+    const el = $('cc' + i); if (el) el.innerHTML = '';
+    const bk = $('bk' + i); if (!bk) return;
+    const n = game.S && !game.S.noCards && i !== shown ? (game.S.hands[i] || []).length : 0;
+    bk.innerHTML = Array.from({ length: n }, (_, k) => `<div class="mback" style="--r:${(k - (n - 1) / 2) * 9};--y:${Math.abs(k - (n - 1) / 2) * 3}">?</div>`).join('');
   });
 }
 function openCard(i) {
@@ -1552,13 +1606,118 @@ function useViewedCard() {
 function applyCard(p, id, arg, fromNet) {
   const S = game.S, h = S.hands[p], i = h.indexOf(id);
   if (i < 0) return false;
+  // where the card flies from: your own slot, or the face-down card under the other player's picture
+  const fromHand = p === myHandIndex() && game.mode !== 'practice' || game.mode === 'practice';
+  const srcEl = fromHand ? document.querySelector(`#hand .card[data-i="${i}"]`) : ($('bk' + p) && $('bk' + p).lastElementChild) || $('a' + p);
+  const src = srcEl ? srcEl.getBoundingClientRect() : null;
   h.splice(i, 1); S.usedCard = true;
-  if (id === 'web') { S.webs = S.webs.filter(w => w.k !== arg); S.webs.push({ k: arg, turns: CARDS.web.turns }); syncWebs(S); play('web', 1, 1); }
+  if (id === 'web') { S.webs = S.webs.filter(w => w.k !== arg); S.webs.push({ k: arg, turns: CARDS.web.turns }); syncWebs(S); }
   if (game.mode === 'online' && !fromNet) NET.send({ t: 'card', p, id, arg });
-  const mine = p === myHandIndex() && game.mode !== 'local';
-  banner(mine || game.mode === 'local' ? CARDS[id].name.toUpperCase() + '!' : `${game.players[p].name.toUpperCase()} USED ${CARDS[id].name.toUpperCase()}`);
   renderHand(); updateHud();
+  playCardFx(id, arg, src, !fromHand);
+  if (!fromHand && game.mode !== 'local') setTimeout(() => toast(`${game.players[p].name} played ${CARDS[id].name}`), 450);
   return true;
+}
+/* ---------- card play effect: deal it onto the table, let it crumble away, drop the net in ---------- */
+const FX = { grain: 0, grainTo: 0, parts: [], tiles: null, netAt: {}, raf: 0, last: 0 };
+function fxCanvas() {
+  const cv = $('fx'), dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(innerWidth * dpr) || cv.height !== Math.round(innerHeight * dpr)) { cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
+  return { cv, g: cv.getContext('2d'), dpr };
+}
+function grainTiles() {
+  if (FX.tiles) return FX.tiles;
+  FX.tiles = [0, 1, 2, 3].map(() => {
+    const t = document.createElement('canvas'); t.width = t.height = 160; const g = t.getContext('2d'), d = g.createImageData(160, 160);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 40 + Math.random() * 90; }
+    g.putImageData(d, 0, 0); return t;
+  });
+  return FX.tiles;
+}
+function fxLoop(now) {
+  FX.raf = 0;
+  const { cv, g, dpr } = fxCanvas(), dt = Math.min(.05, (now - (FX.last || now)) / 1000); FX.last = now;
+  FX.grain += (FX.grainTo - FX.grain) * Math.min(1, dt * 5);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  if (FX.grain > .01) {
+    // film grain and a dark vignette while a card is being played
+    const W = cv.width, H = cv.height, v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .72);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${.55 * FX.grain})`); g.fillStyle = v; g.fillRect(0, 0, W, H);
+    const tiles = grainTiles(), t = tiles[Math.floor(now / 42) % tiles.length];
+    g.globalAlpha = .55 * FX.grain; g.globalCompositeOperation = 'overlay';
+    const ox = (Math.random() * 160) | 0, oy = (Math.random() * 160) | 0;
+    for (let y = -oy; y < H; y += 160 * dpr) for (let x = -ox; x < W; x += 160 * dpr) g.drawImage(t, x, y, 160 * dpr, 160 * dpr);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+  // crumbs flying off the card
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  FX.parts = FX.parts.filter(q => (q.life -= dt) > 0);
+  for (const q of FX.parts) {
+    q.vx *= .97; q.vy = q.vy * .97 - 30 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+    g.globalAlpha = Math.min(1, q.life / q.max * 1.4); g.fillStyle = q.c; g.fillRect(q.x - q.s / 2, q.y - q.s / 2, q.s, q.s);
+  }
+  g.globalAlpha = 1;
+  if (FX.grain > .01 || FX.grainTo > 0 || FX.parts.length) FX.raf = requestAnimationFrame(fxLoop);
+  else g.clearRect(0, 0, cv.width, cv.height);
+}
+function fxKick() { if (!FX.raf) { FX.last = 0; FX.raf = requestAnimationFrame(fxLoop); } }
+function playCardFx(id, k, src, faceDown) {
+  FX.grainTo = 1; fxKick();
+  const T0 = performance.now(), FLY = 380, REST = 420, DIS = 900;
+  FX.netAt[k] = T0 + FLY + REST + DIS * .75;
+  // landing spot: on the cloth just in front of the chosen pocket
+  const p = TABLE.pockets[k]; let dx = p.mx - p.x, dy = p.my - p.y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+  const land = toScreen(p.mx + dx * 230, p.my + dy * 230);
+  const cw = Math.max(64, Math.min(150, 220 * view.sc)), ch = cw / .7;
+  const el = document.createElement('div'); el.className = 'flyCard';
+  el.style.width = cw + 'px'; el.style.height = ch + 'px'; el.style.fontSize = (cw * .13) + 'px';
+  el.innerHTML = `<div class="cinner">${cardFront(id)}<div class="cardBack">?</div></div>`;
+  document.body.appendChild(el);
+  const s = src || { left: innerWidth / 2 - cw / 2, top: innerHeight, width: cw, height: ch };
+  const sc0 = s.width / cw, x0 = s.left + s.width / 2 - cw / 2, y0 = s.top + s.height / 2 - ch / 2;
+  const x1 = land.x - cw / 2, y1 = land.y - ch / 2, rot = (Math.random() - .5) * 26;
+  // a quick, smooth deal: no bounce, no shake, it just glides in and settles
+  el.animate([
+    { transform: `translate(${x0}px,${y0}px) scale(${sc0}) rotate(0deg)` },
+    { transform: `translate(${x0 + (x1 - x0) * .82}px,${y0 + (y1 - y0) * .82}px) scale(1.04) rotate(${rot * .8}deg)`, offset: .7 },
+    { transform: `translate(${x1}px,${y1}px) scale(1) rotate(${rot}deg)` }
+  ], { duration: FLY, easing: 'cubic-bezier(.25,.75,.3,1)', fill: 'forwards' });
+  const inner = el.firstElementChild;
+  if (faceDown) inner.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .25 }, { transform: 'rotateY(0deg)' }], { duration: FLY + 120, easing: 'ease-in-out', fill: 'forwards' });
+  play('ui', .35, .8);
+  // crumble from the outside in
+  const MW = 44, MH = 63, mc = document.createElement('canvas'); mc.width = MW; mc.height = MH; const mg = mc.getContext('2d'), md = mg.createImageData(MW, MH);
+  const val = new Float32Array(MW * MH), gone = new Uint8Array(MW * MH);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const u = (x + .5) / MW * 2 - 1, v = (y + .5) / MH * 2 - 1, d = Math.max(Math.abs(u), Math.abs(v)) * .75 + Math.hypot(u, v) * .25;
+    val[y * MW + x] = (1 - Math.min(1, d)) * .8 + Math.random() * .2;
+  }
+  const cs = Math.cos(rot * Math.PI / 180), sn = Math.sin(rot * Math.PI / 180), cols = ['#ffffff', '#d9c4ff', '#a77bff', '#8b4dff'];
+  const step = now => {
+    const t = (now - T0 - FLY - REST) / DIS;
+    if (t < 0) return requestAnimationFrame(step);
+    const th = t * 1.05;
+    for (let i = 0; i < MW * MH; i++) {
+      const on = val[i] > th; md.data[i * 4 + 3] = on ? 255 : 0;
+      if (!on && !gone[i]) {
+        gone[i] = 1;
+        if (Math.random() < .5) {
+          const u = ((i % MW) + .5) / MW - .5, v = (((i / MW) | 0) + .5) / MH - .5, ox = u * cw, oy = v * ch;
+          const px = land.x + ox * cs - oy * sn, py = land.y + ox * sn + oy * cs, a = Math.atan2(py - land.y, px - land.x);
+          const sp = 30 + Math.random() * 70, life = .5 + Math.random() * .6;
+          FX.parts.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20, s: 2 + Math.random() * 3, life, max: life, c: cols[(Math.random() * cols.length) | 0] });
+        }
+      }
+    }
+    mg.putImageData(md, 0, 0);
+    const url = `url(${mc.toDataURL()})`;
+    el.style.maskImage = el.style.webkitMaskImage = url; el.style.maskSize = el.style.webkitMaskSize = '100% 100%';
+    fxKick();
+    if (t < 1) requestAnimationFrame(step);
+    else { el.remove(); setTimeout(() => { FX.grainTo = 0; }, 350); }
+  };
+  requestAnimationFrame(step);
+  setTimeout(() => play('web', 1, 1), FX.netAt[k] - T0);
 }
 // at the end of each shot: webs wear off with each new turn, and new turns can deal cards
 const CARD_IDS = Object.keys(CARDS);
@@ -1607,7 +1766,7 @@ function newVisit() {
   if (S.visits[p] % 2 === 0) giveCard(S, p, 'turn');
 }
 // a rope pocket net stretched over the hole, sagging down into it
-function drawPocketNet(g, cx, cy, r, seed) {
+function drawPocketNet(g, cx, cy, r, inner) {
   const R0 = r * 1.0, gap = r / 2.7;
   // the net sags: points near the middle sit deeper, so the mesh bunches toward the centre
   const warp = (x, y) => { const d = Math.hypot(x, y) / R0; if (d < 1e-6) return [cx, cy]; const f = Math.pow(d, 1.38) / d; return [cx + x * f, cy + y * f]; };
@@ -1633,6 +1792,7 @@ function drawPocketNet(g, cx, cy, r, seed) {
   // deep bag shadow under the net
   const bag = g.createRadialGradient(cx - r * .15, cy - r * .2, r * .1, cx, cy, r);
   bag.addColorStop(0, 'rgba(0,0,0,.35)'); bag.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = bag; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+  if (inner) inner();                                  // a caught ball sits under the cords
   g.lineCap = 'round'; g.lineJoin = 'round';
   stroke(7.5, 'rgba(0,0,0,.55)', 2.5, 3.5);          // shadow the cords cast down into the pocket
   stroke(6.4, '#5a4a3a', 0, 0);                       // rope edge
@@ -1662,13 +1822,17 @@ function drawPocketNet(g, cx, cy, r, seed) {
 function drawWebs(g) {
   if (!game.S || !game.S.webs) return;
   for (const w of game.S.webs) {
-    const ho = holeOf(TABLE.pockets[w.k]);
-    drawPocketNet(g, ho.x, ho.y, ho.r, w.t0 || 0);
+    const ho = holeOf(TABLE.pockets[w.k]), at = FX.netAt[w.k] || 0, nowMs = performance.now();
+    if (nowMs < at) continue;
+    const dropT = Math.min(1, (nowMs - at) / 260), dsc = 1 + .3 * (1 - dropT) ** 2;
+    g.save(); g.globalAlpha = dropT; g.translate(ho.x, ho.y); g.scale(dsc, dsc); g.translate(-ho.x, -ho.y);
+    drawPocketNet(g, ho.x, ho.y, ho.r, () => drawBalls(g, game.B.filter(b => b.on && b.hold > 0 && (b.x - TABLE.pockets[w.k].x) ** 2 + (b.y - TABLE.pockets[w.k].y) ** 2 < 900), game.t, true));
     const cx = ho.x, cy = ho.y;
     // turns left badge
     g.save(); g.translate(cx + (cx ? Math.sign(cx) : 0) * ho.r * .55 + (cx ? 0 : ho.r * .9), cy + Math.sign(cy) * ho.r * .55); if (view.rot) g.rotate(-Math.PI / 2);
     g.beginPath(); g.arc(0, 0, 20, 0, Math.PI * 2); g.fillStyle = 'rgba(30,20,60,.9)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
     g.fillStyle = '#fff'; g.font = 'bold 26px Lilita One, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(w.turns), 0, 1);
+    g.restore();
     g.restore();
   }
 }
@@ -1695,7 +1859,7 @@ function aiMaybeUseCard() {
     const sc = opp.reduce((a, b) => a + Math.max(0, 1 - Math.hypot(b.x - p.mx, b.y - p.my) / 600), 0);
     if (sc > bs) { bs = sc; best = k; }
   });
-  if (best >= 0 && bs > .6) applyCard(me, 'web', best);
+  if (best >= 0 && bs > .6) return applyCard(me, 'web', best);
 }
 
 /* ================= APP: game flow, input, HUD, online ================= */
@@ -1851,7 +2015,7 @@ function runAI(dt) {
   if (game.phase !== 'aim' || !cur() || cur().type !== 'ai') return;
   if (game.aiDelay > 0) { game.aiDelay -= dt * (game.speed || 1); return; }
   if (!game.aiPlan) {
-    if (!game.ai && !game.aiCardTried) { game.aiCardTried = true; aiMaybeUseCard(); }
+    if (!game.ai && !game.aiCardTried) { game.aiCardTried = true; if (aiMaybeUseCard()) { game.aiDelay = Math.max(game.aiDelay || 0, 2.4); return; } }
     if (!game.ai) game.ai = aiThink(game.S, game.B, game.aiLevel, Math.random);
     const t0 = performance.now();
     while (performance.now() - t0 < 9) { const r = game.ai.next(); if (r.done) { game.aiPlan = r.value; game.aiT = 0; game.ai = null; break; } }
