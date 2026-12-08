@@ -1040,7 +1040,7 @@ function physSound(kind, sp, x) {
 function drawMenuBg() {
   const cv = $('menuBg'), dpr = view.dpr, W = view.W, H = view.H;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   // wall: hot light from the top centre
   const wg = g.createRadialGradient(W * .5, H * .12, 0, W * .5, H * .12, Math.max(W, H) * .85);
   wg.addColorStop(0, '#fff0b8'); wg.addColorStop(.22, '#ffc35a'); wg.addColorStop(.5, '#f28a24'); wg.addColorStop(.8, '#c4520e'); wg.addColorStop(1, '#7c2c05');
@@ -1048,17 +1048,32 @@ function drawMenuBg() {
   g.save(); g.translate(W * .5, H * .12);
   for (let i = 0; i < 18; i++) { g.rotate(Math.PI * 2 / 18); g.beginPath(); g.moveTo(0, 0); g.lineTo(-W * .08, H * 1.5); g.lineTo(W * .08, H * 1.5); g.closePath(); g.fillStyle = 'rgba(255,240,200,.05)'; g.fill(); }
   g.restore();
-  // silhouettes of players with cues
-  const fig = (x, y, s, flip) => {
-    g.save(); g.translate(x, y); g.scale(flip ? -s : s, s); g.fillStyle = 'rgba(110,34,4,.34)'; g.strokeStyle = 'rgba(110,34,4,.34)';
-    g.beginPath(); g.ellipse(0, -300, 34, 42, .1, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.moveTo(-20, -262); g.quadraticCurveTo(-90, -240, -96, -150); g.lineTo(-84, 20); g.lineTo(-40, 260); g.lineTo(-10, 260); g.lineTo(0, 60); g.lineTo(20, 260); g.lineTo(52, 260); g.lineTo(70, 10); g.lineTo(88, -150); g.quadraticCurveTo(84, -240, 20, -262); g.closePath(); g.fill();
-    g.beginPath(); g.moveTo(70, -200); g.quadraticCurveTo(140, -120, 120, -40); g.lineTo(100, -40); g.quadraticCurveTo(110, -120, 60, -170); g.fill();
-    g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(112, -340); g.lineTo(128, 260); g.stroke();
+  // silhouettes of players with cues (smooth outlines through key points)
+  const smooth = pts => { g.beginPath(); const n = pts.length; let p0 = pts[n - 1], p1 = pts[0]; g.moveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2); for (let i = 0; i < n; i++) { const a2 = pts[i], b2 = pts[(i + 1) % n]; g.quadraticCurveTo(a2[0], a2[1], (a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2); } g.closePath(); };
+  const layer = document.createElement('canvas'); layer.width = cv.width; layer.height = cv.height;
+  const g0 = g; { const lg2 = layer.getContext('2d'); lg2.setTransform(dpr, 0, 0, dpr, 0, 0); g = lg2; }
+  const person = (x, foot, h, flip, kind) => {
+    g.save(); g.translate(x, foot); g.scale(flip ? -h : h, h);
+    const col = '#6a1e03'; g.fillStyle = col; g.strokeStyle = col;
+    // head + hair
+    g.beginPath(); g.ellipse(0, -.925, .058, .072, 0, 0, Math.PI * 2); g.fill();
+    // body (shirt, arms, legs) facing us, weight on one leg
+    const body = kind === 'w'
+      ? [[-.03, -.855], [-.11, -.83], [-.135, -.76], [-.15, -.6], [-.155, -.47], [-.13, -.45], [-.115, -.6], [-.1, -.66], [-.095, -.5], [-.13, -.33], [-.09, -.05], [-.1, 0], [-.04, 0], [-.03, -.05], [-.005, -.36], [.02, -.36], [.05, -.05], [.045, 0], [.11, 0], [.1, -.05], [.12, -.33], [.095, -.5], [.1, -.66], [.12, -.6], [.15, -.47], [.175, -.46], [.165, -.62], [.14, -.77], [.11, -.83], [.03, -.855]]
+      : [[-.035, -.85], [-.13, -.815], [-.165, -.74], [-.18, -.58], [-.175, -.44], [-.15, -.43], [-.14, -.58], [-.125, -.66], [-.12, -.46], [-.115, -.3], [-.11, -.04], [-.125, 0], [-.04, 0], [-.04, -.05], [-.01, -.38], [.015, -.38], [.04, -.05], [.04, 0], [.13, 0], [.11, -.04], [.12, -.3], [.125, -.46], [.13, -.66], [.15, -.56], [.19, -.47], [.21, -.48], [.19, -.6], [.165, -.75], [.13, -.815], [.035, -.85]];
+    smooth(body); g.fill();
+    // neck
+    g.fillRect(-.025, -.88, .05, .05);
+    // cue held upright at the side
+    g.lineCap = 'round'; g.lineWidth = .014; g.beginPath(); g.moveTo(.2, -1.12); g.lineTo(.235, .0); g.stroke();
     g.restore();
   };
-  const fs = H / 900;
-  fig(W * .12, H * .42, fs * 1.05, false); fig(W * .86, H * .44, fs * 1.1, true); fig(W * .32, H * .40, fs * .7, true);
+  const ph = H * .78;
+  person(W * .1, H * .8, ph * .95, false, 'm');
+  person(W * .3, H * .62, ph * .62, true, 'w');
+  person(W * .88, H * .82, ph * 1.0, true, 'm');
+  person(W * .7, H * .6, ph * .55, false, 'm');
+  g = g0; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .3; g.filter = `blur(${1.2 * dpr}px)`; g.drawImage(layer, 0, 0); g.restore();
   // table close-up in perspective
   const y0 = H * .42, y1 = H * .50, rT = H * .055, cT = H * .03;
   const railP = [[-20, y0], [W + 20, y1], [W + 20, y1 + rT], [-20, y0 + rT]];
@@ -1075,13 +1090,18 @@ function drawMenuBg() {
   poly([[-20, y0 + rT + cT], [W + 20, y1 + rT + cT], [W + 20, y1 + rT + cT + H * .05], [-20, y0 + rT + cT + H * .05]], sh);
   // pockets cut into the far rail
   const yAt = x => y0 + (y1 - y0) * (x + 20) / (W + 40);
-  for (const [px, pw] of [[W * .2, W * .075], [W * .97, W * .09]]) {
-    const py = yAt(px) + rT * .55;
-    const lg = g.createLinearGradient(px - pw, 0, px + pw, 0); lg.addColorStop(0, '#6d7680'); lg.addColorStop(.4, '#eef2f5'); lg.addColorStop(1, '#5d656d');
-    g.beginPath(); g.ellipse(px, py - rT * .2, pw * 1.05, rT * .75, .05, Math.PI, 0); g.lineTo(px + pw * 1.05, py + cT); g.lineTo(px - pw * 1.05, py + cT); g.closePath(); g.fillStyle = lg; g.fill();
-    const hg = g.createRadialGradient(px, py + cT * .4, 2, px, py + cT * .4, pw);
-    hg.addColorStop(0, '#000'); hg.addColorStop(.75, '#120202'); hg.addColorStop(1, '#4a0c08');
-    g.beginPath(); g.ellipse(px, py + cT * .45, pw * .82, rT * .62, .05, 0, Math.PI * 2); g.fillStyle = hg; g.fill();
+  for (const [px, pw] of [[W * .2, W * .062], [W * .965, W * .075]]) {
+    const top = yAt(px) + rT * .15, bot = yAt(px) + rT + cT * 1.05, cy = (top + bot) / 2, ry = (bot - top) / 2 + rT * .12;
+    // dark lining and the hole, as a cut through rail and cushion
+    g.save();
+    g.beginPath(); g.ellipse(px, cy, pw * 1.08, ry * 1.05, .06, 0, Math.PI * 2); g.fillStyle = '#3a0c07'; g.fill();
+    const hg = g.createRadialGradient(px, cy + ry * .3, 2, px, cy, pw);
+    hg.addColorStop(0, '#000'); hg.addColorStop(.7, '#050101'); hg.addColorStop(1, '#1e0503');
+    g.beginPath(); g.ellipse(px, cy + ry * .08, pw * .92, ry * .86, .06, 0, Math.PI * 2); g.fillStyle = hg; g.fill();
+    // felt lip in front of the hole
+    g.beginPath(); g.ellipse(px, bot + ry * .02, pw * 1.02, ry * .32, .06, Math.PI * 1.02, Math.PI * 1.98, true);
+    g.lineWidth = 3; g.strokeStyle = 'rgba(140,215,250,.55)'; g.stroke();
+    g.restore();
   }
   const nz = noiseCanvas(96, (d, i) => { const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 14; });
   g.save(); g.globalCompositeOperation = 'overlay'; g.fillStyle = g.createPattern(nz, 'repeat'); g.fillRect(0, y0, W, H); g.restore();
