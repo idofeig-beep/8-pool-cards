@@ -1216,61 +1216,72 @@ const NET = {
       this.later(() => { if (!this.active && $('joinNote').textContent.includes('Connecting')) this.fail('joinNote', 'Still connecting… check the code, or ask your friend to make a new room.'); }, 9000);
     });
   },
-  // Quick match: a few well-known "waiting" slots on the broker. Try to join someone waiting;
-  // if a slot is empty, wait there yourself. The waiter frees the slot once matched.
+  // Quick match: a few well-known "waiting" slots on the broker. Look for someone waiting in any slot;
+  // if nobody is, wait in the first free slot. A waiter in a higher slot keeps checking the lower slots,
+  // so two people can never end up waiting in different slots forever. The waiter frees its slot once matched.
   quick() {
     this.close(); this.host = false; this.quickOn = true;
     const note = t => { const el = $('quickNote'); if (el) el.innerHTML = '<span class="spinner"></span>' + t; };
+    const SLOTS = 4, slotId = k => this.PFX + 'qm-' + k;
     this.loadLib(ok => {
       if (!ok) return this.fail('quickNote', 'Could not load the connection library. Check your internet.');
       if (this.test) return this.fail('quickNote', 'Quick match is off in test mode.');
-      let slot = 0;
-      const tryJoin = () => {
-        if (!this.quickOn || this.active) return;
-        if (slot > 3) slot = 0;
-        note('Looking for a player…');
-        const id = this.PFX + 'qm-' + slot;
-        let peer;
-        try { peer = this.peer = new Peer(); } catch (e) { return this.noRTC('quickNote'); }
-        let done = false, to = null;
-        const next = () => { if (done) return; done = true; clearTimeout(to); try { peer.destroy(); } catch (e) { } slot++; this.later(tryJoin, 250); };
+      // try to join whoever waits at slot k; cb(result) with 'ok' | 'empty' | 'busy'
+      const probe = (k, cb) => {
+        let peer, done = false, to = null;
+        const end = r => { if (done) return; done = true; clearTimeout(to); if (r !== 'ok') { try { peer.destroy(); } catch (e) { } } cb(r, peer); };
+        try { peer = new Peer(); } catch (e) { return this.noRTC('quickNote'); }
         peer.on('open', () => {
-          const c = peer.connect(id, { reliable: true });
-          to = this.later(next, 6000);
+          const c = peer.connect(slotId(k), { reliable: true });
+          to = this.later(() => end('busy'), 12000);
           c.on('open', () => c.send({ t: 'qm?', name: this.myName, v: 1 }));
           c.on('data', m => {
-            if (done) return;
-            if (m && m.t === 'qm-ok') { done = true; clearTimeout(to); this.host = false; this.quickOn = false; this.attach(c, true); }
-            else if (m && m.t === 'busy') next();
+            if (done || !this.quickOn) return;
+            if (m && m.t === 'qm-ok') { done = true; clearTimeout(to); this.quickOn = false; this.host = false; if (this.peer && this.peer !== peer) { try { this.peer.destroy(); } catch (e) { } } this.peer = peer; this.attach(c, true); cb('ok', peer); }
+            else if (m && m.t === 'busy') end('busy');
           });
         });
-        peer.on('error', e => {
-          if (done) return;
-          if (e.type === 'peer-unavailable') { done = true; clearTimeout(to); try { peer.destroy(); } catch (x) { } wait(id); }
-          else if (e.type === 'browser-incompatible') { done = true; this.noRTC('quickNote'); }
-          else next();
-        });
+        peer.on('error', e => { if (e.type === 'peer-unavailable') end('empty'); else if (e.type === 'browser-incompatible') { done = true; this.noRTC('quickNote'); } else end('busy'); });
       };
-      const wait = id => {
+      const search = (k, firstEmpty) => {
+        if (!this.quickOn || this.active) return;
+        if (k >= SLOTS) { if (firstEmpty >= 0) return wait(firstEmpty); return this.later(() => search(0, -1), 1500); }
+        note('Looking for a player…');
+        probe(k, r => { if (r === 'ok') return; search(k + 1, firstEmpty < 0 && r === 'empty' ? k : firstEmpty); });
+      };
+      const wait = k => {
         if (!this.quickOn) return;
         let peer;
-        try { peer = this.peer = new Peer(id); } catch (e) { return this.noRTC('quickNote'); }
-        peer.on('open', () => note('Waiting for an opponent…'));
+        try { peer = this.peer = new Peer(slotId(k)); } catch (e) { return this.noRTC('quickNote'); }
+        let scanning = false;
+        const scan = () => {
+          // higher slots look for someone in a lower slot and join them
+          if (!this.quickOn || this.active || scanning || k === 0) return;
+          scanning = true;
+          const step = j => {
+            if (!this.quickOn || this.active) return;
+            if (j >= k) { scanning = false; return; }
+            probe(j, r => { if (r === 'ok') { try { peer.destroy(); } catch (e) { } return; } step(j + 1); });
+          };
+          step(0);
+        };
+        peer.on('open', () => { note('Waiting for an opponent…'); const iv = setInterval(() => { if (!this.quickOn || this.active) clearInterval(iv); else scan(); }, 6000); this.timers.push(iv); });
         peer.on('connection', c => {
           c.on('data', m => {
             if (!m || m.t !== 'qm?') return;
-            if (this.conn) { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); return; }
+            if (this.conn || !this.quickOn) { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); return; }
             this.host = true; this.quickOn = false; this.attach(c); c.send({ t: 'qm-ok' });
             this.later(() => { try { peer.disconnect(); } catch (e) { } }, 1500);
             onNet(m);
           });
         });
         peer.on('error', e => {
-          if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) { } this.later(tryJoin, 300 + Math.random() * 900); }
-          else if (!this.active) { try { peer.destroy(); } catch (x) { } this.later(tryJoin, 1500); }
+          if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) { } this.later(() => search(0, -1), 300 + Math.random() * 900); }
+          else if (e.type === 'peer-unavailable') { /* a scan probe found nothing; ignore */ }
+          else if (!this.active && this.quickOn) { try { peer.destroy(); } catch (x) { } this.later(() => search(0, -1), 1500); }
         });
       };
-      tryJoin();
+      search(0, -1);
     });
   },
   attach(c, guestQuick) {
@@ -1284,7 +1295,7 @@ const NET = {
   send(m) { if (this.bc) { this.bc.postMessage({ from: this.host ? 'h' : 'g', m }); return; } if (this.conn && this.conn.open) try { this.conn.send(m); } catch (e) { } },
   close() {
     this.quickOn = false; this.active = false;
-    this.timers.forEach(clearTimeout); this.timers = [];
+    this.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); this.timers = [];
     const c = this.conn; this.conn = null; if (c) try { c.close(); } catch (e) { }
     if (this.peer) try { this.peer.destroy(); } catch (e) { }
     this.peer = null;
