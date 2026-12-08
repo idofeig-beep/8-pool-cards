@@ -150,7 +150,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .condChips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 14px}.condChips span{font:800 14px 'Playpen Sans',sans-serif;color:#fff;background:#8b4dff;border-radius:999px;padding:5px 12px;box-shadow:0 3px 0 #4d1fa8}
 #condClose{display:block;margin:0 auto;min-height:50px;font-size:19px;padding:6px 34px;border-radius:999px}
 @media(max-height:520px){.condBox{padding:10px 16px 12px;border-radius:24px;max-height:96vh}.condRow{padding:4px 10px;margin-bottom:5px;border-radius:16px}.condRow i{width:34px;height:34px;font-size:19px}.condRow b{font-size:15px}.condRow p{font-size:12.5px}.condBox h2{font-size:21px;margin-bottom:6px}.condChips{margin:2px 0 6px}.condChips span{font-size:12px;padding:3px 10px}#condClose{min-height:38px;font-size:16px}#power{top:calc(var(--condB,120px));height:calc(100vh - var(--condB,120px) - 8px)}}
-.cardsField{margin-bottom:12px}.cardsSeg button.on{background:linear-gradient(#9a63ff,#6a2fe0);box-shadow:inset 0 0 0 2px #fff;color:#fff}
+.cardsField{margin-bottom:12px}.matchSeg button.on{background:linear-gradient(#ffcf3a,#f09400);box-shadow:inset 0 0 0 2px #fff;color:#3a1d00}.cardsSeg button.on{background:linear-gradient(#9a63ff,#6a2fe0);box-shadow:inset 0 0 0 2px #fff;color:#fff}
 .backs{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);display:flex;justify-content:center;pointer-events:none}
 .mback{width:30px;height:42px;margin:0 -5px;border-radius:7px;display:grid;place-items:center;font:normal 22px 'Secular One',sans-serif;color:#fff;-webkit-text-stroke:.14em #1a0638;paint-order:stroke fill;
  background:radial-gradient(120% 90% at 50% 30%,#b58cff,#7a3cf0 55%,#3d148f);box-shadow:inset 0 0 0 2.5px #fff,0 4px 8px rgba(0,0,0,.55);transform:rotate(calc(var(--r) * 1deg)) translateY(calc(var(--y) * 1px));transition:transform .2s}
@@ -160,6 +160,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .flyCard{position:fixed;left:0;top:0;z-index:7;pointer-events:none;perspective:900px;transform-origin:50% 50%}
 .flyCard .cinner{position:absolute;inset:0;transform-style:preserve-3d}
 .flyCard .chint{display:none}
+#sawFx{position:fixed;left:50%;top:50%;width:min(1050px,96vw);translate:-50% -50%;z-index:7;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}#sawFx::before{content:"";position:absolute;inset:-12% -4%;background:radial-gradient(closest-side,rgba(4,6,10,.82),rgba(4,6,10,.5) 60%,transparent);border-radius:50%;z-index:-1}#sawFx svg{width:100%;height:auto;display:block}
 #fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:6;pointer-events:none}
 #cardWhy{min-height:18px;font-size:14px;color:#ffd21f;font-weight:600;text-align:center}
 </style>
@@ -246,11 +247,12 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big b" data-go="sOnline">Play 8 Pool<br>Online</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 20</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 21</div>
     </div>
     <div class="scr hidden" id="sOffline">
       <h2>Play Offline</h2>
       <div class="field cardsField"><label>Cards</label><div class="seg cardsSeg"><button data-v="1">With cards</button><button data-v="0">Normal pool</button></div></div>
+      <div class="field cardsField"><label>Match</label><div class="seg matchSeg"><button data-v="0">Single game</button><button data-v="1">Best of 3</button></div></div>
       <div class="col">
         <button class="btn pri" data-ai="0">vs Rookie <small>casual</small></button>
         <button class="btn pri" data-ai="1">vs Hustler <small>solid player</small></button>
@@ -263,6 +265,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <h2>Play Online</h2>
       <div class="field"><label for="name">Your name</label><input type="text" id="name" maxlength="14" autocomplete="off"></div>
       <div class="field cardsField"><label>Cards</label><div class="seg cardsSeg"><button data-v="1">With cards</button><button data-v="0">Normal pool</button></div></div>
+      <div class="field cardsField"><label>Match</label><div class="seg matchSeg"><button data-v="0">Single game</button><button data-v="1">Best of 3</button></div></div>
       <div class="note" style="margin:-4px 0 8px">Online, the player who hosts picks.</div>
       <div class="col">
         <button class="btn pri" id="bQuick">Quick Match <small>anyone online</small></button>
@@ -396,6 +399,7 @@ const TABLE = (() => {
 
 /* pockets covered by a Spider Web card (indices into TABLE.pockets); shared by live play and AI sims */
 const WEBS = new Set();
+const GHOST = { armed: false, used: false };   // Ghost Stick: the first ball the cue ball hits turns into a ghost
 function syncWebs(S) { WEBS.clear(); for (const w of (S && S.webs) || []) WEBS.add(w.k); }
 
 /* ---------- balls ---------- */
@@ -494,9 +498,9 @@ function stepWorld(B, dt, ev, snd) {
   // ball-ball
   const D2 = 4 * R * R;
   for (let i = 0; i < n; i++) {
-    const a = B[i]; if (!a.on || a.hold > 0 || a.z > 0) continue;
+    const a = B[i]; if (!a.on || a.hold > 0 || a.z > 0 || a.ghost) continue;
     for (let j = i + 1; j < n; j++) {
-      const b = B[j]; if (!b.on || b.hold > 0 || b.z > 0) continue;
+      const b = B[j]; if (!b.on || b.hold > 0 || b.z > 0 || b.ghost) continue;
       const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
       if (d2 >= D2) continue;
       const d = Math.sqrt(d2) || 1e-6, nx = dx / d, ny = dy / d;
@@ -512,6 +516,7 @@ function stepWorld(B, dt, ev, snd) {
         if (ev) {
           ev.contacts++;
           if (ev.first === null) { if (a.n === 0) ev.first = b.n; else if (b.n === 0) ev.first = a.n; }
+          if (GHOST.armed && !GHOST.used && (a.n === 0 || b.n === 0)) { GHOST.used = true; (a.n === 0 ? b : a).ghost = true; }
         }
         if (snd) snd('click', vn, (a.x + b.x) / 2);
       }
@@ -1158,7 +1163,11 @@ function drawBalls(g, B, now, held) {
       g.drawImage(e.cv, x - w / 2, y - w / 2, w, w);
       g.globalAlpha = Math.min(.92, sinkT * 1.3); g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, w / 2 * .96, 0, Math.PI * 2); g.fill();
       g.restore();
-    } else g.drawImage(e.cv, x - w / 2, y - w / 2, w, w);
+    } else {
+      if (b.ghost) { g.globalAlpha = .42; g.save(); g.shadowColor = '#5ff3ff'; g.shadowBlur = 16 * view.sc * view.dpr; }
+      g.drawImage(e.cv, x - w / 2, y - w / 2, w, w);
+      if (b.ghost) { g.restore(); g.globalAlpha = .7; g.strokeStyle = '#9ff8ff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, w / 2 * .98, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+    }
     if (held) { g.globalAlpha = .18; g.fillStyle = '#0a0614'; g.beginPath(); g.arc(x, y, w / 2 * .97, 0, Math.PI * 2); g.fill(); }
   }
   g.globalAlpha = 1;
@@ -1168,6 +1177,14 @@ function drawBalls(g, B, now, held) {
 function drawCue(g, cx, cy, dx, dy, pull, alpha) {
   const L = 1460, ang = Math.atan2(-dy, -dx);
   const tipD = R + 10 + pull;
+  const ghost = typeof game !== 'undefined' && game.S && game.S.ghost && performance.now() > (FX.busyUntil || 0) - 300;
+  if (ghost) {
+    // ghost cue: faint, with a cyan glow along it
+    g.save(); g.translate(cx - dx * tipD, cy - dy * tipD); g.rotate(ang);
+    g.globalAlpha = alpha * (.5 + .15 * Math.sin(performance.now() / 180)); g.shadowColor = '#5ff3ff'; g.shadowBlur = 18 * view.sc * view.dpr;
+    g.fillStyle = 'rgba(160,250,255,.55)'; g.beginPath(); g.moveTo(0, -5); g.lineTo(L, -12); g.lineTo(L, 12); g.lineTo(0, 5); g.fill(); g.restore();
+    alpha *= .35;
+  }
   g.save(); g.globalAlpha = alpha;
   // shadow
   g.save(); g.translate(cx - dx * tipD + 9, cy - dy * tipD + 13); g.rotate(ang); g.filter = `blur(${3 * view.sc * view.dpr}px)`; g.fillStyle = 'rgba(0,8,20,.42)'; g.beginPath(); g.moveTo(0, -6); g.lineTo(L, -15); g.lineTo(L, 15); g.lineTo(0, 6); g.fill(); g.filter = 'none'; g.restore();
@@ -1326,8 +1343,79 @@ function drawMenuBg() {
     g.drawImage(e.cv, x - e.S / dpr / 2, y - e.S / dpr / 2, e.S / dpr, e.S / dpr);
     delete ballCache[n];
   }
-  const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .4, W / 2, H / 2, Math.max(W, H) * .8);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,10,0,.45)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(14,5,0,.22)'; g.fillRect(0, 0, W, H);   // a dimmer, smokier room
+  drawMenuProps(g, W, H, vmin);
+  const vg = g.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(25,6,0,.72)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+}
+// moody tabletop props for the lobby, drawn as real worn objects lying flat on the cloth
+function drawMenuProps(g, W, H, vmin) {
+  const rnd = mulberry(77);
+  const contact = (x, y, rx, ry, a) => { const sg = g.createRadialGradient(x, y, 0, x, y, rx); sg.addColorStop(0, `rgba(0,6,18,${a})`); sg.addColorStop(.6, `rgba(0,6,18,${a * .5})`); sg.addColorStop(1, 'rgba(0,6,18,0)'); g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = sg; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore(); };
+  const flat = (x, y, rot, persp) => { g.translate(x, y); g.scale(1, persp); g.rotate(rot); };   // lie an object flat on the table plane
+
+  // ---- industrial lamp: enamel shade, warm bulb, dust in the light ----
+  { const lx = W * .5, ly = H * .075, ls = vmin * .075;
+    const cone = g.createLinearGradient(0, ly, 0, H * .75); cone.addColorStop(0, 'rgba(255,236,190,.22)'); cone.addColorStop(1, 'rgba(255,220,160,0)');
+    g.fillStyle = cone; g.beginPath(); g.moveTo(lx - ls * .9, ly + ls * .25); g.lineTo(lx + ls * .9, ly + ls * .25); g.lineTo(lx + W * .32, H * .78); g.lineTo(lx - W * .32, H * .78); g.closePath(); g.fill();
+    for (let k = 0; k < 70; k++) { const t = rnd(), sx = (rnd() - .5) * (ls * 1.6 + t * W * .6); g.fillStyle = `rgba(255,240,210,${.08 + rnd() * .22})`; g.beginPath(); g.arc(lx + sx, ly + ls * .4 + t * H * .6, .6 + rnd() * 1.4, 0, Math.PI * 2); g.fill(); }
+    g.strokeStyle = '#120804'; g.lineWidth = Math.max(2, ls * .06); g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx, ly - ls * .42); g.stroke();
+    g.fillStyle = '#2a2723'; g.fillRect(lx - ls * .09, ly - ls * .5, ls * .18, ls * .14);
+    const sh = g.createLinearGradient(lx - ls, 0, lx + ls, 0); sh.addColorStop(0, '#0d1411'); sh.addColorStop(.3, '#2e3d35'); sh.addColorStop(.42, '#6f8277'); sh.addColorStop(.55, '#33443a'); sh.addColorStop(1, '#0a0f0c');
+    g.fillStyle = sh; g.beginPath(); g.moveTo(lx - ls * .2, ly - ls * .38); g.lineTo(lx + ls * .2, ly - ls * .38); g.quadraticCurveTo(lx + ls * .5, ly - ls * .1, lx + ls, ly + ls * .24); g.lineTo(lx - ls, ly + ls * .24); g.quadraticCurveTo(lx - ls * .5, ly - ls * .1, lx - ls * .2, ly - ls * .38); g.closePath(); g.fill();
+    for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(110,60,25,${.25 + rnd() * .3})`; g.beginPath(); g.ellipse(lx + (rnd() - .5) * ls * 1.3, ly + rnd() * ls * .2, ls * (.03 + rnd() * .06), ls * .02, 0, 0, Math.PI * 2); g.fill(); }
+    g.strokeStyle = 'rgba(210,225,215,.55)'; g.lineWidth = ls * .03; g.beginPath(); g.moveTo(lx - ls, ly + ls * .24); g.lineTo(lx + ls, ly + ls * .24); g.stroke();
+    const bulb = g.createRadialGradient(lx, ly + ls * .26, 0, lx, ly + ls * .26, ls * .55); bulb.addColorStop(0, '#fffaf0'); bulb.addColorStop(.35, 'rgba(255,230,170,.9)'); bulb.addColorStop(1, 'rgba(255,190,90,0)');
+    g.fillStyle = bulb; g.beginPath(); g.ellipse(lx, ly + ls * .27, ls * .55, ls * .2, 0, 0, Math.PI * 2); g.fill(); }
+
+  // ---- old hand saw: brushed steel with rust, riveted wooden handle ----
+  { const x = W * .26, y = H * .955, L = vmin * .3, rot = -.1, P = .62;
+    contact(x + L * .32, y + L * .03, L * .62, L * .07, .55);
+    g.save(); flat(x, y, rot, P);
+    const bl = g.createLinearGradient(0, -L * .19, 0, 0); bl.addColorStop(0, '#5d666d'); bl.addColorStop(.25, '#c9d1d7'); bl.addColorStop(.55, '#8e989f'); bl.addColorStop(.8, '#b5bec4'); bl.addColorStop(1, '#4b545a');
+    g.beginPath(); g.moveTo(L * .2, -L * .19); g.lineTo(L * .98, -L * .055); g.lineTo(L, 0); g.lineTo(L * .2, 0); g.closePath(); g.fillStyle = bl; g.fill();
+    g.save(); g.clip();
+    for (let k = 0; k < 90; k++) { g.strokeStyle = `rgba(${rnd() < .5 ? '255,255,255' : '0,0,0'},${.04 + rnd() * .07})`; g.lineWidth = .6 + rnd(); const yy = -L * .19 * rnd(); g.beginPath(); g.moveTo(L * .2, yy); g.lineTo(L, yy + L * .02); g.stroke(); }
+    for (let k = 0; k < 9; k++) { const rx = L * (.3 + rnd() * .65), ry = -L * rnd() * .15, rr = L * (.012 + rnd() * .035); const rg = g.createRadialGradient(rx, ry, 0, rx, ry, rr); rg.addColorStop(0, 'rgba(120,52,14,.75)'); rg.addColorStop(.6, 'rgba(150,75,25,.35)'); rg.addColorStop(1, 'rgba(150,75,25,0)'); g.fillStyle = rg; g.beginPath(); g.ellipse(rx, ry, rr * 1.8, rr, rnd(), 0, Math.PI * 2); g.fill(); }
+    g.restore();
+    g.strokeStyle = 'rgba(30,34,38,.9)'; g.lineWidth = L * .006; g.beginPath(); g.moveTo(L * .2, -L * .19); g.lineTo(L * .98, -L * .055); g.stroke();
+    for (let t = L * .2; t < L * .995; t += L * .018) { const tg = g.createLinearGradient(t, 0, t + L * .018, 0); tg.addColorStop(0, '#d3d9dd'); tg.addColorStop(1, '#3e464c'); g.fillStyle = tg; g.beginPath(); g.moveTo(t, 0); g.lineTo(t + L * .006, L * .02); g.lineTo(t + L * .018, 0); g.closePath(); g.fill(); }
+    const hd = g.createLinearGradient(0, -L * .27, L * .22, L * .05); hd.addColorStop(0, '#6b3412'); hd.addColorStop(.4, '#8f4a1d'); hd.addColorStop(1, '#2e1305');
+    g.beginPath(); g.moveTo(L * .24, -L * .23); g.bezierCurveTo(L * .14, -L * .31, L * .02, -L * .25, 0, -L * .12); g.lineTo(L * .03, L * .03); g.bezierCurveTo(L * .1, L * .07, L * .2, L * .05, L * .25, L * .02); g.closePath(); g.fillStyle = hd; g.fill();
+    g.save(); g.clip(); for (let k = 0; k < 14; k++) { g.strokeStyle = `rgba(30,10,2,${.2 + rnd() * .25})`; g.lineWidth = .8; const o = (rnd() - .5) * L * .3; g.beginPath(); g.moveTo(-L * .05, o - L * .1); g.bezierCurveTo(L * .08, o - L * .06, L * .15, o - L * .14, L * .3, o - L * .08); g.stroke(); } g.restore();
+    g.fillStyle = '#140802'; g.beginPath(); g.ellipse(L * .12, -L * .12, L * .055, L * .038, -.4, 0, Math.PI * 2); g.fill();
+    for (const [rx, ry] of [[L * .2, -L * .16], [L * .22, -L * .06], [L * .2, -L * .01]]) { const rv = g.createRadialGradient(rx - L * .003, ry - L * .003, 0, rx, ry, L * .011); rv.addColorStop(0, '#f6e2a6'); rv.addColorStop(.5, '#a8822f'); rv.addColorStop(1, '#4a360e'); g.fillStyle = rv; g.beginPath(); g.arc(rx, ry, L * .011, 0, Math.PI * 2); g.fill(); }
+    g.restore(); }
+
+  // ---- worn playing cards, face down ----
+  { const x = W * .64, y = H * .955, cw = vmin * .075, ch = cw * 1.4, P = .55;
+    contact(x, y + ch * .12, cw * 2.1, ch * .28, .5);
+    [[-.55, -cw * .55], [-.2, 0], [.25, cw * .6]].forEach(([rot, dx], i) => {
+      g.save(); flat(x + dx, y - i * 2, rot, P);
+      g.fillStyle = '#e9e1cf'; g.beginPath(); g.roundRect(-cw / 2, -ch / 2, cw, ch, cw * .07); g.fill();
+      g.fillStyle = '#5a0f12'; g.beginPath(); g.roundRect(-cw * .42, -ch * .44, cw * .84, ch * .88, cw * .04); g.fill();
+      g.save(); g.clip(); g.strokeStyle = 'rgba(214,170,98,.45)'; g.lineWidth = cw * .012;
+      for (let k = -14; k <= 14; k++) { g.beginPath(); g.moveTo(k * cw * .09 - ch, -ch); g.lineTo(k * cw * .09 + ch, ch); g.moveTo(k * cw * .09 + ch, -ch); g.lineTo(k * cw * .09 - ch, ch); g.stroke(); }
+      g.restore();
+      g.strokeStyle = 'rgba(214,170,98,.8)'; g.lineWidth = cw * .02; g.beginPath(); g.roundRect(-cw * .36, -ch * .39, cw * .72, ch * .78, cw * .03); g.stroke();
+      g.fillStyle = 'rgba(80,60,30,.18)'; g.beginPath(); g.arc(cw * .3, ch * .35, cw * .3, 0, Math.PI * 2); g.fill();      // grime
+      g.restore();
+    }); }
+
+  // ---- brass magnifying glass ----
+  { const x = W * .81, y = H * .93, r = vmin * .048, P = .6;
+    contact(x + r * .8, y + r * .25, r * 2.6, r * .45, .5);
+    g.save(); flat(x, y, -.5, P);
+    const hl = g.createLinearGradient(0, -r * .17, 0, r * .17); hl.addColorStop(0, '#1d0b03'); hl.addColorStop(.45, '#6e3615'); hl.addColorStop(.6, '#9a5a2c'); hl.addColorStop(1, '#170802');
+    g.fillStyle = hl; g.beginPath(); g.roundRect(r * 1.3, -r * .15, r * 2.1, r * .3, r * .15); g.fill();
+    const fe = g.createLinearGradient(0, -r * .2, 0, r * .2); fe.addColorStop(0, '#5c4310'); fe.addColorStop(.45, '#f1d27c'); fe.addColorStop(1, '#4a330a');
+    g.fillStyle = fe; g.fillRect(r * 1.02, -r * .19, r * .32, r * .38);
+    const lens = g.createRadialGradient(-r * .25, -r * .3, r * .05, 0, 0, r); lens.addColorStop(0, 'rgba(255,255,255,.35)'); lens.addColorStop(.5, 'rgba(160,200,230,.12)'); lens.addColorStop(1, 'rgba(20,40,60,.35)');
+    g.fillStyle = lens; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+    const rim = g.createLinearGradient(-r, -r, r, r); rim.addColorStop(0, '#f6dd92'); rim.addColorStop(.35, '#a07824'); rim.addColorStop(.7, '#5a400d'); rim.addColorStop(1, '#c9a24a');
+    g.lineWidth = r * .16; g.strokeStyle = rim; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = r * .05; g.beginPath(); g.arc(0, 0, r * .78, Math.PI * 1.1, Math.PI * 1.45); g.stroke();
+    g.restore(); }
 }
 
 /* ================= NET: peer-to-peer online play (PeerJS) =================
@@ -1506,6 +1594,11 @@ const CARDS = {
     name: 'Net Blocker', color: '#8b4dff', turns: 3,
     desc: 'Pick a pocket. For <em>3 turns</em> no ball can go in there. They <em>bounce back out</em>.',
     art: () => webArt()
+  },
+  ghost: {
+    name: 'Ghost Stick', color: '#10b3d4',
+    desc: 'Your cue turns into a <em>ghost</em> for this shot. The ball you hit <em>passes through other balls</em>.',
+    art: () => ghostArt()
   }
 };
 
@@ -1530,6 +1623,21 @@ function webArt() {
   <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" filter="url(#chalk)">
     <g clip-path="url(#netclip)"><path d="${paths.join(' ')}" stroke-width="6"/></g>
     <circle cx="${cx}" cy="${cy}" r="${Rr + 4}" stroke-width="9"/>
+  </g>`;
+}
+function ghostArt() {
+  const r = sketchSeed(11), P = [];
+  P.push(sketchLine(r, 40, 168, 160, 48, 1.4));                       // the cue
+  // ghostly wisps trailing off it
+  for (const [o, len] of [[-24, 1], [22, .8], [44, .55]]) {
+    const pts = []; for (let t = 0; t <= 1.001; t += .125) { const x = 52 + t * 96 * len + o * .7, y = 152 - t * 96 * len + o * .7, w = Math.sin(t * Math.PI * 3) * 7; pts.push([x + w * .7, y + w * .7]); }
+    P.push('M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'));
+  }
+  const spark = (x, y, s) => `M${x - s} ${y} L${x + s} ${y} M${x} ${y - s} L${x} ${y + s}`;
+  return `<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" filter="url(#chalk)">
+    <path d="${P[0]}" stroke-width="13"/><path d="${P.slice(1).join(' ')}" stroke-width="6" opacity=".9"/>
+    <circle cx="163" cy="45" r="7" stroke-width="6"/>
+    <path d="${spark(56, 56, 9)} ${spark(150, 150, 7)} ${spark(118, 34, 5)}" stroke-width="5"/>
   </g>`;
 }
 function cardSVG(id) {
@@ -1601,6 +1709,7 @@ function useViewedCard() {
   const why = cardBlockReason(); if (why) { $('cardWhy').textContent = why; return; }
   const { id } = handUI.view; closeCard();
   if (id === 'web') { game.cardMode = { id }; updateHud(); toast('Choose a pocket for the Net Blocker'); }
+  else if (id === 'ghost') applyCard(game.S.turn, 'ghost');
 }
 // apply a card for player p (called locally, by the AI, and when the opponent's message arrives)
 function applyCard(p, id, arg, fromNet) {
@@ -1612,6 +1721,7 @@ function applyCard(p, id, arg, fromNet) {
   const src = srcEl ? srcEl.getBoundingClientRect() : null;
   h.splice(i, 1); S.usedCard = true;
   if (id === 'web') { S.webs = S.webs.filter(w => w.k !== arg); S.webs.push({ k: arg, turns: CARDS.web.turns }); syncWebs(S); }
+  if (id === 'ghost') S.ghost = true;
   if (game.mode === 'online' && !fromNet) NET.send({ t: 'card', p, id, arg });
   renderHand(); updateHud();
   playCardFx(id, arg, src, !fromHand);
@@ -1664,10 +1774,10 @@ function fxKick() { if (!FX.raf) { FX.last = 0; FX.raf = requestAnimationFrame(f
 function playCardFx(id, k, src, faceDown) {
   FX.grainTo = 1; fxKick();
   const T0 = performance.now(), FLY = 380, REST = 420, DIS = 900;
-  FX.netAt[k] = T0 + FLY + REST + DIS * .75;
-  // landing spot: on the cloth just in front of the chosen pocket
-  const p = TABLE.pockets[k]; let dx = p.mx - p.x, dy = p.my - p.y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
-  const land = toScreen(p.mx + dx * 230, p.my + dy * 230);
+  if (id === 'web') FX.netAt[k] = T0 + FLY + REST + DIS * .75;
+  FX.busyUntil = T0 + FLY + REST + DIS + (id === 'ghost' ? 2900 : 300);
+  // it lands in the middle of the table
+  const land = toScreen(0, 0);
   const cw = Math.max(64, Math.min(150, 220 * view.sc)), ch = cw / .7;
   const el = document.createElement('div'); el.className = 'flyCard';
   el.style.width = cw + 'px'; el.style.height = ch + 'px'; el.style.fontSize = (cw * .13) + 'px';
@@ -1714,10 +1824,67 @@ function playCardFx(id, k, src, faceDown) {
     el.style.maskImage = el.style.webkitMaskImage = url; el.style.maskSize = el.style.webkitMaskSize = '100% 100%';
     fxKick();
     if (t < 1) requestAnimationFrame(step);
-    else { el.remove(); setTimeout(() => { FX.grainTo = 0; }, 350); }
+    else { el.remove(); if (id === 'ghost') sawFx(); else setTimeout(() => { FX.grainTo = 0; }, 350); }
   };
   requestAnimationFrame(step);
-  setTimeout(() => play('web', 1, 1), FX.netAt[k] - T0);
+  if (id === 'web') setTimeout(() => play('web', 1, 1), FX.netAt[k] - T0);
+}
+// Ghost Stick: a saw works on your cue, then the cue fades into a see-through ghost
+function sawFx() {
+  FX.grainTo = 1; fxKick();
+  const wrap = document.createElement('div'); wrap.id = 'sawFx';
+  wrap.innerHTML = `<svg viewBox="0 0 1000 360" aria-hidden="true">
+    <defs>
+      <linearGradient id="sfWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d1a08"/><stop offset=".35" stop-color="#c27e4a"/><stop offset=".5" stop-color="#e3a874"/><stop offset=".7" stop-color="#8a4b24"/><stop offset="1" stop-color="#2a0d03"/></linearGradient>
+      <linearGradient id="sfMaple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a37845"/><stop offset=".4" stop-color="#fff1d2"/><stop offset=".65" stop-color="#e8c690"/><stop offset="1" stop-color="#a37845"/></linearGradient>
+      <linearGradient id="sfSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".5" stop-color="#b9c3cc"/><stop offset="1" stop-color="#6d7780"/></linearGradient>
+      <linearGradient id="sfHandle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d0843c"/><stop offset="1" stop-color="#6e3410"/></linearGradient>
+      <filter id="sfGlow" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+    </defs>
+    <g id="sfCue">
+      <path id="sfAura" d="M70 230 L930 222 L930 238 L70 250 Z" fill="#5ff3ff" filter="url(#sfGlow)" opacity="0"/>
+      <path d="M70 226 L560 223 L560 245 L70 252 Z" fill="url(#sfWood)"/>
+      <path d="M560 223 L900 226 L900 238 L560 245 Z" fill="url(#sfMaple)"/>
+      <rect x="900" y="225.5" width="16" height="13" rx="2" fill="#f2f0ea"/><rect x="916" y="226" width="9" height="12" rx="3" fill="#2f7fd0"/>
+      <rect id="sfCut" x="636" y="224" width="0" height="20" fill="#1b0a02"/>
+    </g>
+    <g id="sfWisps" fill="none" stroke="#9ff8ff" stroke-width="6" stroke-linecap="round" opacity="0">
+      <path d="M180 215 q20 -30 0 -60 q-20 -30 0 -60"/><path d="M470 212 q22 -32 0 -64 q-22 -32 0 -64"/><path d="M760 214 q18 -28 0 -56 q-18 -28 0 -56"/>
+    </g>
+    <g id="sfSaw">
+      <path d="M640 214 L640 214 L420 214 L430 120 L640 150 Z" fill="url(#sfSteel)" stroke="#59626b" stroke-width="3"/>
+      <path d="${Array.from({ length: 22 }, (_, i) => `M${420 + i * 10} 214 l5 10 l5 -10`).join(' ')}" fill="#cfd6dc" stroke="#59626b" stroke-width="2"/>
+      <circle cx="470" cy="160" r="5" fill="#59626b"/>
+      <path d="M632 118 q46 -14 78 12 l10 64 q-36 22 -80 6 Z" fill="url(#sfHandle)" stroke="#3e1c06" stroke-width="4"/>
+      <ellipse cx="676" cy="160" rx="18" ry="22" fill="#1b0f08"/>
+    </g>
+  </svg>`;
+  document.body.appendChild(wrap);
+  const $$ = id => wrap.querySelector(id), saw = $$('#sfSaw'), cut = $$('#sfCut');
+  wrap.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
+  // six quick strokes back and forth, biting a little deeper each time
+  const STR = 6, SD = 190, start = 300;
+  saw.animate(Array.from({ length: STR * 2 + 1 }, (_, i) => ({ transform: `translate(${i % 2 ? -150 : 0}px, ${Math.min(i, STR * 2) * 1.6}px)` })), { delay: start, duration: STR * SD, easing: 'ease-in-out', fill: 'forwards' });
+  for (let i = 0; i < STR * 2; i++) setTimeout(() => {
+    play('gutter', .32, 1.9 + Math.random() * .3);
+    cut.setAttribute('width', String(Math.min(9, (i + 1) * .8)));
+    const r = wrap.getBoundingClientRect(), k = r.width / 1000, cx = r.left + 640 * k, cy = r.top + 226 * k + (r.height - 360 * k) / 2;
+    for (let n = 0; n < 9; n++) FX.parts.push({ x: cx + (Math.random() - .5) * 14 * k, y: cy, vx: (Math.random() - .5) * 160, vy: -40 - Math.random() * 120, s: 2 + Math.random() * 3, life: .5 + Math.random() * .5, max: 1, c: ['#e3a874', '#c27e4a', '#fff1d2'][n % 3] });
+    fxKick();
+  }, start + i * SD / 2 + SD / 4);
+  // the saw leaves, the cue goes see-through and glows
+  const tGhost = start + STR * SD + 120;
+  setTimeout(() => {
+    saw.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-60px,-80px) rotate(-8deg)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+    $$('#sfCue').animate([{ opacity: 1 }, { opacity: .42 }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
+    $$('#sfAura').animate([{ opacity: 0 }, { opacity: .95 }], { duration: 700, fill: 'forwards' });
+    $$('#sfWisps').animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: .9, transform: 'translateY(-6px)', offset: .5 }, { opacity: 0, transform: 'translateY(-36px)' }], { duration: 1300, easing: 'ease-out', fill: 'forwards' });
+    play('web', .7, 1.5);
+  }, tGhost);
+  setTimeout(() => {
+    wrap.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.04)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' }).onfinish = () => wrap.remove();
+    FX.ghostAt = performance.now(); FX.grainTo = 0;
+  }, tGhost + 1150);
 }
 // at the end of each shot: webs wear off with each new turn, and new turns can deal cards
 const CARD_IDS = Object.keys(CARDS);
@@ -1746,7 +1913,7 @@ function showCardNotes() {
 }
 function cardsAfterShot(shooter, ev) {
   const S = game.S; if (!S.hands || S.noCards) return;
-  if (game.mode === 'practice') { if (S.hands[0].length < MAX_HAND) S.hands[0].push('web'); S.usedCard = false; S.webs.forEach(w => w.turns--); S.webs = S.webs.filter(w => w.turns > 0); syncWebs(S); return; }
+  if (game.mode === 'practice') { if (S.hands[0].length < MAX_HAND) S.hands[0].push(randCard()); S.usedCard = false; S.webs.forEach(w => w.turns--); S.webs = S.webs.filter(w => w.turns > 0); syncWebs(S); return; }
   // comeback card: every 3 of their own balls the shooter pots in one turn gives the other player a card
   if (ev && S.winner < 0) {
     const g = S.groups[shooter];
@@ -1760,7 +1927,7 @@ function newVisit() {
   const S = game.S;
   S.webs.forEach(w => w.turns--); S.webs = S.webs.filter(w => w.turns > 0); syncWebs(S);
   S.usedCard = false;
-  S.run = 0;
+  S.run = 0; S.ghost = false;
   // every 2nd turn you get, you draw a card at the start of it (max 3), so you can use it right away
   const p = S.turn; S.visits[p] = (S.visits[p] || 0) + 1;
   if (S.visits[p] % 2 === 0) giveCard(S, p, 'turn');
@@ -1850,7 +2017,9 @@ function drawPocketChoice(g) {
 function aiMaybeUseCard() {
   if (game.S.noCards) return;
   const S = game.S, me = S.turn, op = 1 - me;
-  if (S.isBreak || S.usedCard || !S.hands[me].includes('web')) return;
+  if (S.isBreak || S.usedCard) return;
+  if (S.hands[me].includes('ghost') && Math.random() < .3) return applyCard(me, 'ghost');
+  if (!S.hands[me].includes('web')) return;
   if (Math.random() < .35) return; // doesn't always use it straight away
   const opp = game.B.filter(b => b.on && b.n && (S.groups[op] ? groupOf(b.n) === S.groups[op] : b.n !== 8));
   let best = -1, bs = 0;
@@ -1867,7 +2036,7 @@ const $ = id => document.getElementById(id);
 const GH_URL = 'https://idofeig-beep.github.io/8-pool-cards/';
 const TURN_T = 20;
 const store = { get(k, d) { try { const v = localStorage.getItem('cp_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('cp_' + k, JSON.stringify(v)); } catch (e) { } } };
-const cfg = { cloth: CLOTHS[store.get('cloth', 'blue')] ? store.get('cloth', 'blue') : 'blue', guide: store.get('guide', 2), vs: store.get('vs', 80), vm: store.get('vm', 30), on: store.get('on', true), name: store.get('name', ''), sens: store.get('sens', 1), cards: store.get('cards', true) };
+const cfg = { cloth: CLOTHS[store.get('cloth', 'blue')] ? store.get('cloth', 'blue') : 'blue', guide: store.get('guide', 2), vs: store.get('vs', 80), vm: store.get('vm', 30), on: store.get('on', true), name: store.get('name', ''), sens: store.get('sens', 1), cards: store.get('cards', true), bo3: store.get('bo3', false) };
 snd.vs = cfg.vs / 100; snd.vm = cfg.vm / 100; snd.on = cfg.on;
 
 const game = {
@@ -1883,6 +2052,10 @@ const cur = () => game.players[game.S.turn];
 function startGame(mode, opts) {
   opts = opts || {};
   game.mode = mode; game.aiLevel = opts.level ?? game.aiLevel;
+  // best-of-3: keep the running score when going on to the next game, otherwise start a new match
+  if (opts.match) game.match = opts.match;
+  else if (!opts.nextGame || !game.match) game.match = { bo: cfg.bo3 && mode !== 'practice' ? 3 : 1, wins: [0, 0], game: 1 };
+  FX.grainTo = 0;
   const myName = cfg.name || 'You';
   if (mode === 'ai') game.players = [{ name: myName === 'You' ? 'You' : myName, type: 'human' }, { name: ['Rookie', 'Hustler', 'Shark'][game.aiLevel], type: 'ai' }];
   else if (mode === 'local') game.players = [{ name: 'Player 1', type: 'human' }, { name: 'Player 2', type: 'human' }];
@@ -1897,7 +2070,7 @@ function startGame(mode, opts) {
   if (!opts.S) game.S.noCards = !cfg.cards;
   if (game.S.noCards) game.S.hands = [[], []];
   else if (!opts.S && mode !== 'practice') dealStartCards(game.S);
-  if (mode === 'practice' && !game.S.noCards) game.S.hands = [['web', 'web', 'web'], []];
+  if (mode === 'practice' && !game.S.noCards) game.S.hands = [['web', 'ghost', 'web'], []];
   syncWebs(game.S); game.cardMode = null; closeCard();
   game.phase = 'aim'; game.ev = null; game.pending = null; game.cueAnim = null; game.ai = null; game.aiPlan = null; game.remote = null;
   game.aim = { dx: 1, dy: 0 }; game.power = 0; setSpin(0, 0); game.call = null;
@@ -1929,6 +2102,7 @@ function beginTurn(first) {
 function shoot(shot, remote) {
   const S = game.S;
   if (S.isBreak && !remote) shot = { ...shot, V: shot.V * .93 };
+  GHOST.armed = !!S.ghost; GHOST.used = false;
   game.preOn = new Set(game.B.filter(b => b.on && b.n).map(b => b.n));
   game.shotCall = needsEight(S, game.B, S.turn) ? (game.call ?? autoCall()) : null;
   game.ev = newEvents();
@@ -1946,7 +2120,8 @@ function shotFromPower() {
   return { dx: game.aim.dx, dy: game.aim.dy, V, sx: game.spin.x * .9, sy: game.spin.y * .9 };
 }
 function onShotEnd() {
-  for (const b of game.B) { b.vx = b.vy = b.wx = b.wy = b.wz = 0; }
+  for (const b of game.B) { b.vx = b.vy = b.wx = b.wy = b.wz = 0; b.ghost = false; }
+  GHOST.armed = false; if (game.S) game.S.ghost = false;
   if (game.mode === 'online' && !NET.host) { game.phase = 'wait'; if (game.pending) applyState(game.pending); return; }
   const S = game.S, shooter = S.turn;
   const out = resolveShot(S, game.ev, game.B, game.preOn, game.shotCall, game.mode === 'practice');
@@ -1997,14 +2172,22 @@ function autoCall() {
   if (r.hit && r.hit.type === 'ball' && r.hit.ball.n === 8) { const b = r.hit.ball, nx = b.x - r.x, ny = b.y - r.y, l = Math.hypot(nx, ny); return nearestPocketAlong(b, nx / l, ny / l); }
   const b8 = game.B.find(b => b.n === 8); return nearestPocketAlong(b8, b8.x - c.x, b8.y - c.y);
 }
+function matchOver() { const M = game.match; return !M || M.bo === 1 || Math.max(...M.wins) >= 2; }
 function endGame() {
+  if (game.phase === 'over') return;
   game.phase = 'over';
-  const S = game.S, w = S.winner, me = game.me;
+  const S = game.S, w = S.winner, me = game.me, M = game.match;
+  if (M && M.bo === 3) M.wins[w]++;
+  const done = matchOver(), nm = i => game.players[i].name, a = game.mode === 'local' ? 0 : me;
   let title;
-  if (game.mode === 'local') title = `${game.players[w].name} wins!`;
-  else title = w === me ? 'You win!' : `${game.players[w].name} wins`;
-  $('endT').textContent = title; $('endS').textContent = S.reason;
-  $('bAgain').textContent = game.mode === 'online' ? 'Rematch' : 'Play again';
+  if (M && M.bo === 3 && done) title = game.mode === 'local' ? `${nm(w)} wins the match!` : w === me ? 'You win the match!' : `${nm(w)} wins the match`;
+  else if (game.mode === 'local') title = `${nm(w)} wins!`;
+  else title = w === me ? 'You win!' : `${nm(w)} wins`;
+  if (M && M.bo === 3 && !done) title += ` (game ${M.game})`;
+  $('endT').textContent = title;
+  $('endS').textContent = S.reason + (M && M.bo === 3 ? ` · Best of 3: ${nm(a)} ${M.wins[a]} – ${M.wins[1 - a]} ${nm(1 - a)}` : '');
+  $('bAgain').textContent = !done ? 'Next game' : game.mode === 'online' ? 'Play again' : 'Play again';
+  $('bEndMenu').textContent = game.mode === 'online' ? 'Leave' : 'Main menu';
   $('endNote').textContent = '';
   play(w === me || game.mode === 'local' ? 'found' : 'turn', .5);
   setTimeout(() => { if (game.phase === 'over') showMenu('sEnd'); }, 1100);
@@ -2015,7 +2198,7 @@ function runAI(dt) {
   if (game.phase !== 'aim' || !cur() || cur().type !== 'ai') return;
   if (game.aiDelay > 0) { game.aiDelay -= dt * (game.speed || 1); return; }
   if (!game.aiPlan) {
-    if (!game.ai && !game.aiCardTried) { game.aiCardTried = true; if (aiMaybeUseCard()) { game.aiDelay = Math.max(game.aiDelay || 0, 2.4); return; } }
+    if (!game.ai && !game.aiCardTried) { game.aiCardTried = true; if (aiMaybeUseCard()) { game.aiDelay = Math.max(game.aiDelay || 0, ((FX.busyUntil || 0) - performance.now()) / 1000 + .5); return; } }
     if (!game.ai) game.ai = aiThink(game.S, game.B, game.aiLevel, Math.random);
     const t0 = performance.now();
     while (performance.now() - t0 < 9) { const r = game.ai.next(); if (r.done) { game.aiPlan = r.value; game.aiT = 0; game.ai = null; break; } }
@@ -2232,6 +2415,7 @@ function updateHud() {
     const what = S.isBreak ? 'break' : S.bih ? 'ball in hand' : needsEight(S, game.B, S.turn) ? 'call the 8' : S.groups[S.turn] ? S.groups[S.turn] : 'open table';
     t = p.type === 'ai' ? `${p.name} is thinking…` : `${who} · ${what}`;
   }
+  if (game.match && game.match.bo === 3 && !prac) { const M = game.match, me = game.mode === 'local' ? 0 : game.me; t = `Game ${M.game} (${M.wins[me]}–${M.wins[1 - me]}) · ` + t; }
   if (game.cardMode) t = 'Click a pocket for the Net Blocker · Esc to cancel';
   $('status').textContent = t;
 }
@@ -2369,6 +2553,7 @@ function showMenu(id) {
   $('menuBg').classList.toggle('hidden', !id || !home); $('bGear').classList.toggle('hidden', !id || !home);
   if (!id) { $('menu').classList.add('hidden'); return; }
   if (home && !view.menuBgOk) { drawMenuBg(); view.menuBgOk = true; }
+  if (home) { FX.grainTo = .45; fxKick(); }
   $('menu').style.background = home ? 'none' : '';
   $('plaque').classList.toggle('bare', id === 'sMain'); $('plaque').classList.toggle('wide', id === 'sRules');
   $('menu').classList.remove('hidden');
@@ -2397,9 +2582,10 @@ $('bQuit').addEventListener('click', quitToMenu);
 $('bEndMenu').addEventListener('click', quitToMenu);
 $('bAgain').addEventListener('click', () => {
   play('ui', .3);
-  if (game.mode === 'online') { NET.send({ t: 'again' }); game.wantAgain = true; $('endNote').textContent = 'Waiting for your opponent…'; if (game.theyAgain) rematch(); return; }
-  const loser = 1 - game.S.winner; game.breaker = game.mode === 'ai' ? loser : loser;
-  const m = game.mode; game.S = newRules(loser); startGame(m, { breaker: loser });
+  if (game.mode === 'online') { NET.send({ t: 'again' }); game.wantAgain = true; $('endNote').textContent = 'Waiting for your opponent to press ' + $('bAgain').textContent + '…'; if (game.theyAgain) rematch(); return; }
+  const loser = 1 - game.S.winner, next = !matchOver();
+  if (next) game.match.game++;
+  const m = game.mode; game.S = newRules(loser); startGame(m, { breaker: loser, nextGame: next });
 });
 function quitToMenu() {
   if (game.mode === 'online') { NET.send({ t: 'bye' }); NET.close(); }
@@ -2438,6 +2624,7 @@ $('cardView').addEventListener('pointerdown', e => { if (e.target === $('cardVie
 /* ---------- online ---------- */
 function renderCardsSeg() {
   document.querySelectorAll('.cardsSeg button').forEach(b => { b.classList.toggle('on', (b.dataset.v === '1') === cfg.cards); b.onclick = () => { cfg.cards = b.dataset.v === '1'; store.set('cards', cfg.cards); play('ui', .3); renderCardsSeg(); }; });
+  document.querySelectorAll('.matchSeg button').forEach(b => { b.classList.toggle('on', (b.dataset.v === '1') === cfg.bo3); b.onclick = () => { cfg.bo3 = b.dataset.v === '1'; store.set('bo3', cfg.bo3); play('ui', .3); renderCardsSeg(); }; });
 }
 renderCardsSeg();
 function saveName() { const n = $('name').value.trim().slice(0, 14); cfg.name = n; store.set('name', n); return n || 'Player'; }
@@ -2455,19 +2642,20 @@ function sendAim() {
   const c = game.B[0], m = { t: 'aim', dx: +game.aim.dx.toFixed(5), dy: +game.aim.dy.toFixed(5), p: +game.power.toFixed(3), cx: Math.round(c.x), cy: Math.round(c.y), call: game.call };
   const k = JSON.stringify(m); if (k === lastAimSent) return; lastAimSent = k; NET.send(m);
 }
-function onlineStart(names) {
+function onlineStart(names, match) {
   // host builds the rack and sends everything
   const B = rackBalls(Math.random), breaker = game.nextBreaker ?? (Math.random() < .5 ? 0 : 1);
   const S = newRules(breaker), players = [{ name: names[0], type: 'human' }, { name: names[1], type: 'remote' }];
   S.noCards = !cfg.cards; if (S.noCards) S.hands = [[], []]; else dealStartCards(S);
   const balls = B.map(b => ({ n: b.n, x: b.x, y: b.y }));
-  NET.send({ t: 'start', balls, S, names });
-  startGame('online', { balls, S, players });
+  match = match || { bo: cfg.bo3 ? 3 : 1, wins: [0, 0], game: 1 };
+  NET.send({ t: 'start', balls, S, names, match });
+  startGame('online', { balls, S, players, match });
   toast(breaker === 0 ? 'You break' : `${names[1]} breaks`);
 }
 function rematch() {
   game.wantAgain = game.theyAgain = false;
-  if (NET.host) { game.nextBreaker = 1 - game.S.winner; onlineStart(NET.names); }
+  if (NET.host) { game.nextBreaker = 1 - game.S.winner; const M = game.match; onlineStart(NET.names, M && !matchOver() ? { bo: M.bo, wins: M.wins.slice(), game: M.game + 1 } : null); }
 }
 function onNet(m) {
   if (m.t === 'hello' || m.t === 'qm?') {
@@ -2476,7 +2664,7 @@ function onNet(m) {
   } else if (m.t === 'start') {
     NET.names = m.names; play('found', .5);
     const players = [{ name: m.names[0], type: 'remote' }, { name: m.names[1], type: 'human' }];
-    startGame('online', { balls: m.balls, S: m.S, players });
+    startGame('online', { balls: m.balls, S: m.S, players, match: m.match || { bo: 1, wins: [0, 0], game: 1 } });
     toast(m.S.turn === 1 ? 'You break' : `${m.names[0]} breaks`);
   } else if (game.mode !== 'online') return;
   else if (m.t === 'aim') {
@@ -2492,7 +2680,7 @@ function onNet(m) {
     if (game.phase === 'roll') game.pending = m; else applyState(m);
   } else if (m.t === 'card') { if (typeof m.p === 'number' && CARDS[m.id]) applyCard(m.p, m.id, m.arg, true); }
   else if (m.t === 'emote') bubble(String(m.e).slice(0, 20), 1 - game.me);
-  else if (m.t === 'again') { game.theyAgain = true; $('endNote').textContent = 'Your opponent wants a rematch!'; if (game.wantAgain) rematch(); }
+  else if (m.t === 'again') { game.theyAgain = true; $('endNote').textContent = matchOver() ? 'Your opponent wants to play again!' : 'Your opponent is ready for the next game!'; if (game.wantAgain) rematch(); }
   else if (m.t === 'bye') opponentLeft();
 }
 function opponentLeft() {
