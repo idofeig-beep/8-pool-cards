@@ -179,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big b" data-go="sOnline">Play 8 Pool<br>Online</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 15</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 16</div>
     </div>
     <div class="scr hidden" id="sOffline">
       <h2>Play Offline</h2>
@@ -260,7 +260,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
           <li><b>Pause:</b> <kbd>Esc</kbd> or the green menu button.</li>
         </ul>
         <h3>Playing online</h3>
-        <p>Use Quick Match to play anyone who is searching, or create a room and send its 5-letter code to a friend. Each turn has a 39-second timer around your portrait. It turns yellow and starts ticking near the end, then red. If it runs out, your opponent gets ball in hand. The buttons at the bottom send quick messages.</p>
+        <p>Use Quick Match to play anyone who is searching, or create a room and send its 5-letter code to a friend. Each turn has a 20-second timer around your portrait. It turns yellow and starts ticking near the end, then red. If it runs out, your opponent gets ball in hand. The buttons at the bottom send quick messages.</p>
       </div>
       <button class="back" id="bRulesBack">Back</button>
     </div>
@@ -1341,7 +1341,7 @@ const NET = {
 /* ================= APP: game flow, input, HUD, online ================= */
 const $ = id => document.getElementById(id);
 const GH_URL = 'https://idofeig-beep.github.io/8-pool-cards/';
-const TURN_T = 39;
+const TURN_T = 20;
 const store = { get(k, d) { try { const v = localStorage.getItem('cp_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('cp_' + k, JSON.stringify(v)); } catch (e) { } } };
 const cfg = { cloth: CLOTHS[store.get('cloth', 'blue')] ? store.get('cloth', 'blue') : 'blue', guide: store.get('guide', 2), vs: store.get('vs', 80), vm: store.get('vm', 30), on: store.get('on', true), name: store.get('name', ''), sens: store.get('sens', 1) };
 snd.vs = cfg.vs / 100; snd.vm = cfg.vm / 100; snd.on = cfg.on;
@@ -1701,12 +1701,12 @@ function updateHud() {
 function updateTimer() {
   const S = game.S, left = Math.max(0, game.turnLeft), k = left / TURN_T, av = $('a' + S.turn);
   av.style.setProperty('--k', (k * 360).toFixed(1) + 'deg');
-  av.style.setProperty('--c', left <= 4 ? '#ff3b30' : left <= 10 ? '#ffd21f' : '#46e04f');
+  av.style.setProperty('--c', left <= 3 ? '#ff3b30' : left <= 7 ? '#ffd21f' : '#46e04f');
   $('a' + (1 - S.turn)).style.setProperty('--c', '#46e04f');
   // fast clock ticking near the end of your own turn
-  if (isLocalTurn() && left > 0 && left <= 10) {
-    const gap = left <= 4 ? .25 : .5;
-    if (game.t - (game.lastTick || 0) >= gap) { game.lastTick = game.t; game.tickAlt = !game.tickAlt; play('tick', left <= 4 ? .55 : .4, game.tickAlt ? 2.3 : 1.95); }
+  if (isLocalTurn() && left > 0 && left <= 7) {
+    const gap = left <= 3 ? .25 : .5;
+    if (game.t - (game.lastTick || 0) >= gap) { game.lastTick = game.t; game.tickAlt = !game.tickAlt; play('tick', left <= 3 ? .55 : .4, game.tickAlt ? 2.3 : 1.95); }
   }
 }
 function toast(text, cls) {
