@@ -160,7 +160,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .flyCard{position:fixed;left:0;top:0;z-index:7;pointer-events:none;perspective:900px;transform-origin:50% 50%}
 .flyCard .cinner{position:absolute;inset:0;transform-style:preserve-3d}
 .flyCard .chint{display:none}
-#sawFx{position:fixed;left:50%;top:50%;width:min(1050px,96vw);translate:-50% -50%;z-index:7;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}#sawFx::before{content:"";position:absolute;inset:-12% -4%;background:radial-gradient(closest-side,rgba(4,6,10,.82),rgba(4,6,10,.5) 60%,transparent);border-radius:50%;z-index:-1}#sawFx svg{width:100%;height:auto;display:block}
+#c,#hud,#hand,#condBtn,#power{transition:filter .45s ease}
+body.scary #c,body.scary #hud,body.scary #condBtn,body.scary #power{filter:grayscale(.85) brightness(.72) contrast(1.08)}
+body.scary #hand{filter:grayscale(.5) brightness(.8)}
 #fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:6;pointer-events:none}
 #cardWhy{min-height:18px;font-size:14px;color:#ffd21f;font-weight:600;text-align:center}
 </style>
@@ -247,7 +249,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big b" data-go="sOnline">Play 8 Pool<br>Online</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 21</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 23</div>
     </div>
     <div class="scr hidden" id="sOffline">
       <h2>Play Offline</h2>
@@ -370,7 +372,7 @@ const R = 32, HL = 1270, HW = 635, GRAV = 9810;
 const MU_S = 0.2, MU_R = 0.0158, DRAG = 0.012, SPIN_DEC = 13, E_BALL = 0.94, MU_BALL = 0, MU_CUSH = 0.14;
 const CORNER_A = 112, SIDE_X = 90, CUSH_W = 48, RAIL_W = 92;
 const HEAD_X = -HL / 2, FOOT_X = HL / 2;
-const MAX_V = 6600;
+const MAX_V = 4620;   // 30% below the old 6600 cap
 
 const TABLE = (() => {
   const rad = a => a * Math.PI / 180;
@@ -1174,20 +1176,21 @@ function drawBalls(g, B, now, held) {
 }
 
 /* ---------- cue stick ---------- */
-function drawCue(g, cx, cy, dx, dy, pull, alpha) {
+function drawCue(g, cx, cy, dx, dy, pull, alpha, opt) {
   const L = 1460, ang = Math.atan2(-dy, -dx);
   const tipD = R + 10 + pull;
-  const ghost = typeof game !== 'undefined' && game.S && game.S.ghost && performance.now() > (FX.busyUntil || 0) - 300;
-  if (ghost) {
+  const gk = opt ? opt.glow || 0 : (typeof game !== 'undefined' && game.S && game.S.ghost && !game.ghostAnim && performance.now() > (FX.busyUntil || 0) - 300 ? 1 : 0);
+  if (gk > 0) {
     // ghost cue: faint, with a cyan glow along it
     g.save(); g.translate(cx - dx * tipD, cy - dy * tipD); g.rotate(ang);
-    g.globalAlpha = alpha * (.5 + .15 * Math.sin(performance.now() / 180)); g.shadowColor = '#5ff3ff'; g.shadowBlur = 18 * view.sc * view.dpr;
+    g.globalAlpha = alpha * gk * (.5 + .15 * Math.sin(performance.now() / 180)); g.shadowColor = '#5ff3ff'; g.shadowBlur = 18 * view.sc * view.dpr;
     g.fillStyle = 'rgba(160,250,255,.55)'; g.beginPath(); g.moveTo(0, -5); g.lineTo(L, -12); g.lineTo(L, 12); g.lineTo(0, 5); g.fill(); g.restore();
-    alpha *= .35;
+    alpha *= 1 - .65 * gk;
   }
   g.save(); g.globalAlpha = alpha;
   // shadow
-  g.save(); g.translate(cx - dx * tipD + 9, cy - dy * tipD + 13); g.rotate(ang); g.filter = `blur(${3 * view.sc * view.dpr}px)`; g.fillStyle = 'rgba(0,8,20,.42)'; g.beginPath(); g.moveTo(0, -6); g.lineTo(L, -15); g.lineTo(L, 15); g.lineTo(0, 6); g.fill(); g.filter = 'none'; g.restore();
+  const lift = opt && opt.lift ? opt.lift : 0;
+  g.save(); g.translate(cx - dx * tipD + 9 + lift * 30, cy - dy * tipD + 13 + lift * 42); g.rotate(ang); g.filter = `blur(${3 * view.sc * view.dpr}px)`; g.fillStyle = 'rgba(0,8,20,.42)'; g.beginPath(); g.moveTo(0, -6); g.lineTo(L, -15); g.lineTo(L, 15); g.lineTo(0, 6); g.fill(); g.filter = 'none'; g.restore();
   g.translate(cx - dx * tipD, cy - dy * tipD); g.rotate(ang);
   const w = s => 4.6 + s / L * 7.4;
   const part = (a, b, fill) => { g.beginPath(); g.moveTo(a, -w(a)); g.lineTo(b, -w(b)); g.lineTo(b, w(b)); g.lineTo(a, w(a)); g.closePath(); g.fillStyle = fill; g.fill(); };
@@ -1204,6 +1207,17 @@ function drawCue(g, cx, cy, dx, dy, pull, alpha) {
   part(1330, 1338, lin('#bfc6cc', '#7d858c', '#2e3337'));
   part(1338, 1450, lin('#a8653a', '#6a3014', '#2a0d03'));
   part(1450, L, lin('#555', '#2a2a2a', '#0a0a0a'));
+  if (opt && opt.frost > 0) {
+    // magic salt frost creeping from the butt toward the tip
+    const f0 = L * (1 - opt.frost);
+    g.save(); g.beginPath(); g.moveTo(f0, -w(f0)); g.lineTo(L, -w(L)); g.lineTo(L, w(L)); g.lineTo(f0, w(f0)); g.closePath(); g.clip();
+    const fr = g.createLinearGradient(0, -12, 0, 12); fr.addColorStop(0, 'rgba(240,255,255,.95)'); fr.addColorStop(.5, 'rgba(127,241,255,.9)'); fr.addColorStop(1, 'rgba(43,185,216,.9)');
+    g.globalAlpha = alpha * (1 - .5 * (opt.glow || 0)); g.fillStyle = fr; g.fillRect(f0, -14, L - f0, 28);
+    g.fillStyle = '#fff'; for (let x = f0 + 6; x < L; x += 23) { const y = Math.sin(x * 1.7) * w(x) * .6; g.fillRect(x, y - 1.2, 2.4, 2.4); }
+    g.restore();
+    const fe = g.createLinearGradient(f0 - 30, 0, f0, 0); fe.addColorStop(0, 'rgba(127,241,255,0)'); fe.addColorStop(1, 'rgba(200,250,255,.8)');
+    g.fillStyle = fe; g.fillRect(f0 - 30, -w(f0) - 2, 30, w(f0) * 2 + 4);
+  }
   g.restore();
 }
 
@@ -1680,6 +1694,7 @@ function updateCardCounts() {
 }
 function openCard(i) {
   const id = (game.S.hands[myHandIndex()] || [])[i]; if (!id) return;
+  if (!handUI.view) scary(true);
   handUI.view = { i, id }; handUI.flipped = false;
   $('cardView').classList.remove('hidden');
   $('bigCard').innerHTML = `<div class="cinner">${cardFront(id, true)}${cardBack(id)}</div>`;
@@ -1694,7 +1709,7 @@ function openCard(i) {
     requestAnimationFrame(() => { big.style.transition = ''; big.style.transform = ''; });
   }
 }
-function closeCard() { handUI.view = null; $('cardView').classList.add('hidden'); }
+function closeCard() { if (handUI.view) scary(false); handUI.view = null; $('cardView').classList.add('hidden'); }
 function flipCard() { if (!handUI.view) return; handUI.flipped = !handUI.flipped; $('bigCard').classList.toggle('flipped', handUI.flipped); play('ui', .25, 1.3); }
 function cardBlockReason() {
   const S = game.S;
@@ -1729,6 +1744,8 @@ function applyCard(p, id, arg, fromNet) {
   return true;
 }
 /* ---------- card play effect: deal it onto the table, let it crumble away, drop the net in ---------- */
+let scaryN = 0;
+function scary() { }   // (card moments no longer grey out the screen)
 const FX = { grain: 0, grainTo: 0, parts: [], tiles: null, netAt: {}, raf: 0, last: 0 };
 function fxCanvas() {
   const cv = $('fx'), dpr = Math.min(2, devicePixelRatio || 1);
@@ -1763,7 +1780,7 @@ function fxLoop(now) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   FX.parts = FX.parts.filter(q => (q.life -= dt) > 0);
   for (const q of FX.parts) {
-    q.vx *= .97; q.vy = q.vy * .97 - 30 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+    if (q.gy) { q.vy += q.gy * dt; } else { q.vx *= .97; q.vy = q.vy * .97 - 30 * dt; } q.x += q.vx * dt; q.y += q.vy * dt;
     g.globalAlpha = Math.min(1, q.life / q.max * 1.4); g.fillStyle = q.c; g.fillRect(q.x - q.s / 2, q.y - q.s / 2, q.s, q.s);
   }
   g.globalAlpha = 1;
@@ -1772,10 +1789,9 @@ function fxLoop(now) {
 }
 function fxKick() { if (!FX.raf) { FX.last = 0; FX.raf = requestAnimationFrame(fxLoop); } }
 function playCardFx(id, k, src, faceDown) {
-  FX.grainTo = 1; fxKick();
   const T0 = performance.now(), FLY = 380, REST = 420, DIS = 900;
   if (id === 'web') FX.netAt[k] = T0 + FLY + REST + DIS * .75;
-  FX.busyUntil = T0 + FLY + REST + DIS + (id === 'ghost' ? 2900 : 300);
+  FX.busyUntil = T0 + FLY + REST + DIS + (id === 'ghost' ? GH.TOTAL * 1000 + 100 : 300);
   // it lands in the middle of the table
   const land = toScreen(0, 0);
   const cw = Math.max(64, Math.min(150, 220 * view.sc)), ch = cw / .7;
@@ -1824,67 +1840,64 @@ function playCardFx(id, k, src, faceDown) {
     el.style.maskImage = el.style.webkitMaskImage = url; el.style.maskSize = el.style.webkitMaskSize = '100% 100%';
     fxKick();
     if (t < 1) requestAnimationFrame(step);
-    else { el.remove(); if (id === 'ghost') sawFx(); else setTimeout(() => { FX.grainTo = 0; }, 350); }
+    else { el.remove(); if (id === 'ghost') startGhostAnim(); else setTimeout(() => scary(false), 350); }
   };
   requestAnimationFrame(step);
   if (id === 'web') setTimeout(() => play('web', 1, 1), FX.netAt[k] - T0);
 }
-// Ghost Stick: a saw works on your cue, then the cue fades into a see-through ghost
-function sawFx() {
-  FX.grainTo = 1; fxKick();
-  const wrap = document.createElement('div'); wrap.id = 'sawFx';
-  wrap.innerHTML = `<svg viewBox="0 0 1000 360" aria-hidden="true">
-    <defs>
-      <linearGradient id="sfWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d1a08"/><stop offset=".35" stop-color="#c27e4a"/><stop offset=".5" stop-color="#e3a874"/><stop offset=".7" stop-color="#8a4b24"/><stop offset="1" stop-color="#2a0d03"/></linearGradient>
-      <linearGradient id="sfMaple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a37845"/><stop offset=".4" stop-color="#fff1d2"/><stop offset=".65" stop-color="#e8c690"/><stop offset="1" stop-color="#a37845"/></linearGradient>
-      <linearGradient id="sfSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".5" stop-color="#b9c3cc"/><stop offset="1" stop-color="#6d7780"/></linearGradient>
-      <linearGradient id="sfHandle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d0843c"/><stop offset="1" stop-color="#6e3410"/></linearGradient>
-      <filter id="sfGlow" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
-    </defs>
-    <g id="sfCue">
-      <path id="sfAura" d="M70 230 L930 222 L930 238 L70 250 Z" fill="#5ff3ff" filter="url(#sfGlow)" opacity="0"/>
-      <path d="M70 226 L560 223 L560 245 L70 252 Z" fill="url(#sfWood)"/>
-      <path d="M560 223 L900 226 L900 238 L560 245 Z" fill="url(#sfMaple)"/>
-      <rect x="900" y="225.5" width="16" height="13" rx="2" fill="#f2f0ea"/><rect x="916" y="226" width="9" height="12" rx="3" fill="#2f7fd0"/>
-      <rect id="sfCut" x="636" y="224" width="0" height="20" fill="#1b0a02"/>
-    </g>
-    <g id="sfWisps" fill="none" stroke="#9ff8ff" stroke-width="6" stroke-linecap="round" opacity="0">
-      <path d="M180 215 q20 -30 0 -60 q-20 -30 0 -60"/><path d="M470 212 q22 -32 0 -64 q-22 -32 0 -64"/><path d="M760 214 q18 -28 0 -56 q-18 -28 0 -56"/>
-    </g>
-    <g id="sfSaw">
-      <path d="M640 214 L640 214 L420 214 L430 120 L640 150 Z" fill="url(#sfSteel)" stroke="#59626b" stroke-width="3"/>
-      <path d="${Array.from({ length: 22 }, (_, i) => `M${420 + i * 10} 214 l5 10 l5 -10`).join(' ')}" fill="#cfd6dc" stroke="#59626b" stroke-width="2"/>
-      <circle cx="470" cy="160" r="5" fill="#59626b"/>
-      <path d="M632 118 q46 -14 78 12 l10 64 q-36 22 -80 6 Z" fill="url(#sfHandle)" stroke="#3e1c06" stroke-width="4"/>
-      <ellipse cx="676" cy="160" rx="18" ry="22" fill="#1b0f08"/>
-    </g>
-  </svg>`;
-  document.body.appendChild(wrap);
-  const $$ = id => wrap.querySelector(id), saw = $$('#sfSaw'), cut = $$('#sfCut');
-  wrap.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
-  // six quick strokes back and forth, biting a little deeper each time
-  const STR = 6, SD = 190, start = 300;
-  saw.animate(Array.from({ length: STR * 2 + 1 }, (_, i) => ({ transform: `translate(${i % 2 ? -150 : 0}px, ${Math.min(i, STR * 2) * 1.6}px)` })), { delay: start, duration: STR * SD, easing: 'ease-in-out', fill: 'forwards' });
-  for (let i = 0; i < STR * 2; i++) setTimeout(() => {
-    play('gutter', .32, 1.9 + Math.random() * .3);
-    cut.setAttribute('width', String(Math.min(9, (i + 1) * .8)));
-    const r = wrap.getBoundingClientRect(), k = r.width / 1000, cx = r.left + 640 * k, cy = r.top + 226 * k + (r.height - 360 * k) / 2;
-    for (let n = 0; n < 9; n++) FX.parts.push({ x: cx + (Math.random() - .5) * 14 * k, y: cy, vx: (Math.random() - .5) * 160, vy: -40 - Math.random() * 120, s: 2 + Math.random() * 3, life: .5 + Math.random() * .5, max: 1, c: ['#e3a874', '#c27e4a', '#fff1d2'][n % 3] });
-    fxKick();
-  }, start + i * SD / 2 + SD / 4);
-  // the saw leaves, the cue goes see-through and glows
-  const tGhost = start + STR * SD + 120;
-  setTimeout(() => {
-    saw.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-60px,-80px) rotate(-8deg)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
-    $$('#sfCue').animate([{ opacity: 1 }, { opacity: .42 }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
-    $$('#sfAura').animate([{ opacity: 0 }, { opacity: .95 }], { duration: 700, fill: 'forwards' });
-    $$('#sfWisps').animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: .9, transform: 'translateY(-6px)', offset: .5 }, { opacity: 0, transform: 'translateY(-36px)' }], { duration: 1300, easing: 'ease-out', fill: 'forwards' });
-    play('web', .7, 1.5);
-  }, tGhost);
-  setTimeout(() => {
-    wrap.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.04)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' }).onfinish = () => wrap.remove();
-    FX.ghostAt = performance.now(); FX.grainTo = 0;
-  }, tGhost + 1150);
+// Ghost Stick: your stick lies down on the rail, magic salt is poured along it, it frosts over into a ghost, then you pick it back up
+const GH = { MOVE: .65, POUR: 1.9, GLOW: .55, BACK: .65 };
+GH.TOTAL = GH.MOVE + GH.POUR + GH.GLOW + GH.BACK;
+function startGhostAnim() { game.ghostAnim = { t0: performance.now(), salt: [], last: 0, click: 0 }; }
+const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+function drawGhostAnim(g, c, aim) {
+  const A = game.ghostAnim; if (!A) return false;
+  const now = performance.now(), t = (now - A.t0) / 1000, dt = Math.min(.05, A.last ? (now - A.last) / 1000 : 0); A.last = now;
+  if (t >= GH.TOTAL) { game.ghostAnim = null; return false; }
+  // poses: in your hand (aiming at the cue ball) and lying on the near rail
+  const tipD = R + 16, aTip = { x: c.x - aim.dx * tipD, y: c.y - aim.dy * tipD }, aAng = Math.atan2(aim.dy, aim.dx);
+  const railY = HW + CUSH_W + RAIL_W * .52, lTip = { x: 600, y: railY }, lAng = 0;
+  let k = 0;
+  if (t < GH.MOVE) k = ease(t / GH.MOVE); else if (t < GH.MOVE + GH.POUR + GH.GLOW) k = 1; else k = 1 - ease((t - GH.MOVE - GH.POUR - GH.GLOW) / GH.BACK);
+  let dAng = lAng - aAng; while (dAng > Math.PI) dAng -= Math.PI * 2; while (dAng < -Math.PI) dAng += Math.PI * 2;
+  const ang = aAng + dAng * k, tx = aTip.x + (lTip.x - aTip.x) * k, ty = aTip.y + (lTip.y - aTip.y) * k, dx = Math.cos(ang), dy = Math.sin(ang);
+  const tp = t - GH.MOVE, pour = Math.max(0, Math.min(1, tp / GH.POUR)), glow = t < GH.MOVE + GH.POUR ? 0 : Math.min(1, (t - GH.MOVE - GH.POUR) / GH.GLOW);
+  const L = 1460, frost = t < GH.MOVE ? 0 : pour * .97;
+  drawCue(g, tx + dx * (R + 10), ty + dy * (R + 10), dx, dy, 0, 1, { frost, glow, lift: Math.sin(Math.min(1, k) * Math.PI) });
+  // the shaker travels from the butt to the tip, pouring
+  if (tp > -.15 && tp < GH.POUR + .25) {
+    const fade = Math.min(1, (tp + .15) / .2, (GH.POUR + .25 - tp) / .25);
+    const sx = lTip.x - L * (1 - pour * .97) + 20, sy = railY - 210 + Math.sin(t * 22) * 6;
+    drawShaker(g, sx, sy, fade, t);
+    if (tp > 0 && tp < GH.POUR) {
+      for (let n = 0; n < 6; n++) A.salt.push({ x: sx + 49 + (Math.random() - .5) * 22, y: sy + 80, tx: sx + 45 + (Math.random() - .5) * 60, ty: railY + (Math.random() - .5) * 14, t: 0, d: .18 + Math.random() * .1, c: ['#ffffff', '#c9fbff', '#7ff1ff', '#d9ccff'][(Math.random() * 4) | 0] });
+      if (now - A.click > 75) { A.click = now; play('click', .05 + Math.random() * .04, 2.6 + Math.random() * .8); }
+    }
+  }
+  // falling grains, then little sparkles where they land
+  A.salt = A.salt.filter(q => (q.t += dt) < q.d + .35);
+  for (const q of A.salt) {
+    const u = Math.min(1, q.t / q.d), x = q.x + (q.tx - q.x) * u, y = q.y + (q.ty - q.y) * u * u, landed = q.t >= q.d;
+    g.globalAlpha = landed ? Math.max(0, 1 - (q.t - q.d) / .35) : 1; g.fillStyle = q.c;
+    g.beginPath(); g.arc(x, y, landed ? 4.5 : 6 - u * 1.5, 0, Math.PI * 2); g.fill();
+  }
+  g.globalAlpha = 1;
+  if (glow > 0 && glow < 1 && !A.whoosh) { A.whoosh = true; play('web', .7, 1.5); }
+  return true;
+}
+// a glass salt shaker seen from above, tipped toward the stick
+function drawShaker(g, x, y, alpha, t) {
+  g.save(); g.globalAlpha = alpha;
+  g.fillStyle = 'rgba(0,8,20,.35)'; g.beginPath(); g.ellipse(x + 70, y + 120, 80, 38, .5, 0, Math.PI * 2); g.fill();
+  g.translate(x, y); g.rotate(-.55 + Math.sin(t * 26) * .06); g.scale(1.7, 1.7);
+  const glass = g.createLinearGradient(-34, 0, 34, 0); glass.addColorStop(0, 'rgba(210,240,255,.35)'); glass.addColorStop(.25, 'rgba(255,255,255,.85)'); glass.addColorStop(.4, 'rgba(200,235,255,.3)'); glass.addColorStop(1, 'rgba(150,200,235,.45)');
+  g.fillStyle = 'rgba(225,252,255,.9)'; g.beginPath(); g.roundRect(-26, -50, 52, 70, 12); g.fill();                 // the salt inside
+  g.fillStyle = '#7ff1ff'; for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(-18 + (i * 9) % 36, -44 + ((i * 17) % 60), 2, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = glass; g.strokeStyle = 'rgba(235,252,255,.95)'; g.lineWidth = 4; g.beginPath(); g.roundRect(-34, -62, 68, 104, 16); g.fill(); g.stroke();
+  const cap = g.createLinearGradient(-34, 0, 34, 0); cap.addColorStop(0, '#5d666e'); cap.addColorStop(.3, '#f2f5f8'); cap.addColorStop(.6, '#a7b1ba'); cap.addColorStop(1, '#4b545b');
+  g.fillStyle = cap; g.strokeStyle = '#3a4248'; g.lineWidth = 3; g.beginPath(); g.roundRect(-34, 40, 68, 30, 10); g.fill(); g.stroke();
+  g.fillStyle = '#20262b'; for (const [hx, hy] of [[-14, 52], [0, 49], [14, 52], [-7, 61], [7, 61]]) { g.beginPath(); g.arc(hx, hy, 3.4, 0, Math.PI * 2); g.fill(); }
+  g.restore();
 }
 // at the end of each shot: webs wear off with each new turn, and new turns can deal cards
 const CARD_IDS = Object.keys(CARDS);
@@ -2055,7 +2068,7 @@ function startGame(mode, opts) {
   // best-of-3: keep the running score when going on to the next game, otherwise start a new match
   if (opts.match) game.match = opts.match;
   else if (!opts.nextGame || !game.match) game.match = { bo: cfg.bo3 && mode !== 'practice' ? 3 : 1, wins: [0, 0], game: 1 };
-  FX.grainTo = 0;
+  FX.grainTo = 0; scaryN = 0; document.body.classList.remove('scary'); game.ghostAnim = null;
   const myName = cfg.name || 'You';
   if (mode === 'ai') game.players = [{ name: myName === 'You' ? 'You' : myName, type: 'human' }, { name: ['Rookie', 'Hustler', 'Shark'][game.aiLevel], type: 'ai' }];
   else if (mode === 'local') game.players = [{ name: 'Player 1', type: 'human' }, { name: 'Player 2', type: 'human' }];
@@ -2116,7 +2129,7 @@ function shoot(shot, remote) {
   updatePower();
 }
 function shotFromPower() {
-  const p = game.power, V = 250 + Math.pow(p, 1.12) * (MAX_V - 250);
+  const p = game.power, V = 180 + Math.pow(p, 1.3) * (MAX_V - 180);   // soft shots are softer; it takes more pull to hit hard
   return { dx: game.aim.dx, dy: game.aim.dy, V, sx: game.spin.x * .9, sy: game.spin.y * .9 };
 }
 function onShotEnd() {
@@ -2287,8 +2300,10 @@ function render() {
   if (showAim && c.on) {
     let aim = game.aim, power = game.power, call = game.call;
     if (cur().type === 'remote' && game.remote) { aim = game.remote; power = game.remote.p || 0; call = game.remote.call; }
-    if (game.drag !== 'place') drawGuide(g, c, aim, call);
-    drawCue(g, c.x, c.y, aim.dx, aim.dy, 6 + power * 240, 1);
+    if (!drawGhostAnim(g, c, aim)) {
+      if (game.drag !== 'place') drawGuide(g, c, aim, call);
+      drawCue(g, c.x, c.y, aim.dx, aim.dy, 6 + power * 240, 1);
+    }
   }
   if (game.cueAnim) {
     const a = game.cueAnim, k = a.t < .07 ? a.t / .07 : 1, pull = a.pull * (1 - k) - 6 * k;
@@ -2455,7 +2470,7 @@ const cv = $('c');
 function aimAt(w) { const c = game.B[0]; const dx = w.x - c.x, dy = w.y - c.y, l = Math.hypot(dx, dy); if (l > 4) game.aim = { dx: dx / l, dy: dy / l }; }
 cv.addEventListener('pointerdown', e => {
   initAudio(); if (snd.ctx && snd.ctx.state === 'suspended') snd.ctx.resume();
-  if (!isLocalTurn()) return;
+  if (!isLocalTurn() || game.ghostAnim) return;
   const w = toWorld(e.clientX, e.clientY), c = game.B[0], S = game.S;
   if (game.cardMode) {
     const k = TABLE.pockets.findIndex(p => { const h = holeOf(p); return Math.hypot(w.x - h.x, w.y - h.y) < h.r + 50; });
@@ -2473,7 +2488,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   game.mouse = { x: e.clientX, y: e.clientY };
-  if (!isLocalTurn()) return;
+  if (!isLocalTurn() || game.ghostAnim) return;
   const w = toWorld(e.clientX, e.clientY), c = game.B[0], S = game.S;
   if (game.drag === 'place') {
     const x = Math.max(-HL + R + 1, Math.min((S.kitchen ? HEAD_X : HL - R - 1), w.x)), y = Math.max(-HW + R + 1, Math.min(HW - R - 1, w.y));
@@ -2536,7 +2551,7 @@ addEventListener('keydown', e => {
 // power slider (touch and mouse)
 const pw = $('power');
 const pwSet = e => { const r = $('pTrack').getBoundingClientRect(), hz = r.width > r.height; game.power = Math.max(0, Math.min(1, hz ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height)); updatePower(); };
-pw.addEventListener('pointerdown', e => { initAudio(); if (!isLocalTurn()) return; pw.setPointerCapture(e.pointerId); game.drag = 'slider'; pwSet(e); });
+pw.addEventListener('pointerdown', e => { initAudio(); if (!isLocalTurn() || game.ghostAnim) return; pw.setPointerCapture(e.pointerId); game.drag = 'slider'; pwSet(e); });
 pw.addEventListener('pointermove', e => { if (game.drag === 'slider') pwSet(e); });
 pw.addEventListener('pointerup', () => { if (game.drag === 'slider') { game.drag = null; if (game.power > .02 && isLocalTurn()) shoot(shotFromPower()); else { game.power = 0; updatePower(); } } });
 // spin ball
