@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .slot{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#16191d,#2b2f35);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
 .slot img{width:35px;height:35px}
 .av{position:relative;width:80px;height:80px;flex:none;border-radius:14px;padding:4px;background:#24282e;box-shadow:0 2px 6px rgba(0,0,0,.6);--k:360deg}
-.av.on{background:conic-gradient(#46e04f var(--k),#24282e 0)}
+.av.on{background:conic-gradient(var(--c,#46e04f) var(--k),#24282e 0)}
 .av span{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;font:normal 40px 'Lilita One',sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,40,90,.6);background:linear-gradient(#7fcfff,#2c8fe0 55%,#1d6dbb);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 #a1 span{background:linear-gradient(#ffb27f,#e5652c 55%,#b84716)}
 #mid{flex:none;width:110px;height:80px;border-radius:12px;background:#1a1d22;box-shadow:inset 0 2px 6px rgba(0,0,0,.7);display:grid;place-items:center}
@@ -52,7 +52,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #spinBtn{position:fixed;right:16px;top:14px;width:68px;height:68px;border-radius:50%;z-index:5;background:radial-gradient(circle at 38% 32%,#fff 0 10%,#eceae4 35%,#bdb9b0 75%,#6f6b64);box-shadow:0 0 0 3px #2a2d32,0 0 0 5px #5d636b,0 4px 10px rgba(0,0,0,.6)}
 #spinMini{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2.5px solid #d4202a;left:50%;top:50%}
 @media(max-width:760px){#hud{padding:0 64px;gap:5px;height:70px}.slot{width:17px;height:17px}.slot img{width:16px;height:16px}.slots{gap:2px}.nm{font-size:13px;padding:2px 6px}.av{width:44px;height:44px;border-radius:10px;padding:3px}.av span{font-size:18px;border-radius:7px}#mid{width:54px;height:44px}#rackIcon{width:44px;height:38px}.ib{width:44px;height:44px;top:11px}#bSnd{display:none}#spinBtn{width:48px;height:48px;top:9px}#status{top:72px;font-size:13px}}
-@media(max-width:520px){#mid{display:none}.slot{width:13px;height:13px}.slot img{width:12px;height:12px}.slots{gap:1px}#hud{padding:0 62px 0 70px}}
+@media(max-width:520px){#mid{display:none}.slot{width:11px;height:11px}.slot img{width:11px;height:11px}.slots{gap:0}#hud{padding:0 60px 0 66px;gap:4px}.av{width:40px;height:40px}.av span{font-size:19px}.nm{font-size:12px;padding:1px 5px}}
+/* phones held sideways: short screens get a compact bar */
+@media(max-height:520px){#hud{height:52px;padding:0 62px;gap:6px}.av{width:42px;height:42px;padding:3px;border-radius:10px}.av span{font-size:20px;border-radius:7px}#mid{display:none}.nm{font-size:14px;padding:1px 7px}.slot{width:15px;height:15px}.slot img{width:15px;height:15px}.slots{gap:2px}.side{gap:3px}
+ .ib{width:42px;height:42px;top:5px;border-radius:11px}.ib svg{width:24px;height:24px}#bSnd{display:none}#spinBtn{width:44px;height:44px;top:4px;right:8px}#status{top:55px;font-size:12px;padding:2px 10px}#toast{top:76px}#toast div{font-size:14px;padding:6px 14px}}
 </style>
 <div id="hud" class="hidden">
   <div class="side l" id="p0"><div class="nm"></div><div class="slots"></div></div>
@@ -88,7 +91,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #pCue:before{content:'';position:absolute;left:0;right:0;bottom:0;height:10px;border-radius:0 0 6px 6px;background:#3d7fc4}
 #power span{position:absolute;left:0;right:0;bottom:-24px;text-align:center;font-size:13px;color:var(--dim);font-weight:500}
 @media(max-width:700px){#power{left:6px;width:34px}}
-@media(orientation:portrait) and (max-width:900px){#power{top:auto;bottom:16px;left:50%;transform:translateX(-50%);width:min(80vw,340px);height:52px}}
+@media(max-height:520px){#power{left:8px;width:44px;height:calc(100vh - 120px);top:64px;transform:none}#power span{display:none}#spinBall{width:150px;height:150px}#spinBox{padding:12px 16px}#spinBox p{margin-top:6px;font-size:13px}#spinBox .row{margin-top:6px}#spinBox .btn{min-height:40px}}
+@media(orientation:portrait) and (max-width:900px){#power{top:auto;bottom:22px;left:50%;transform:translateX(-50%);width:min(84vw,360px);height:56px}#power span{bottom:auto;top:-20px}}
 #emotes{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;z-index:4}
 #emotes button{padding:8px 13px;border-radius:20px;background:rgba(20,28,38,.9);box-shadow:inset 0 0 0 1.5px #4a5c70;font-size:14px;color:var(--dim)}
 #emotes button:hover{color:var(--ink)}
@@ -107,8 +111,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 <div id="emotes" class="hidden"><button data-e="Nice shot!">Nice shot!</button><button data-e="Good luck">Good luck</button><button data-e="Oops">Oops</button><button data-e="GG">GG</button></div>
 
 <style>
-#menu{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,rgba(8,14,22,.35),rgba(5,9,14,.85));overflow:auto}
-.plaque{width:min(440px,100%);padding:26px 26px 22px;border-radius:22px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px),linear-gradient(#3d434b,#262a30);box-shadow:inset 0 0 0 2px #5d6670,inset 0 2px 0 rgba(255,255,255,.12),0 30px 70px rgba(0,0,0,.7);text-align:center}
+#menu{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;padding:16px;background:radial-gradient(ellipse at 50% 40%,rgba(8,14,22,.35),rgba(5,9,14,.85));overflow:auto}
+.plaque{margin:auto;width:min(440px,100%);padding:26px 26px 22px;border-radius:22px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px),linear-gradient(#3d434b,#262a30);box-shadow:inset 0 0 0 2px #5d6670,inset 0 2px 0 rgba(255,255,255,.12),0 30px 70px rgba(0,0,0,.7);text-align:center}
 .logo{font:clamp(38px,9vw,52px)/1 'Alfa Slab One',serif;color:#fff;text-shadow:0 3px 0 #1d6dbb,0 6px 18px rgba(0,0,0,.6);margin:4px 0 2px;letter-spacing:.5px}
 .logo b{display:inline-grid;place-items:center;width:.86em;height:.86em;border-radius:50%;background:radial-gradient(circle at 34% 30%,#555,#0b0b0b 62%);color:#111;font-size:.55em;vertical-align:.12em;margin:0 .06em;box-shadow:0 4px 10px rgba(0,0,0,.6)}
 .logo b span{display:grid;place-items:center;width:.95em;height:.95em;border-radius:50%;background:#f4ead8;font-size:.85em}
@@ -164,6 +168,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
 .rules p{margin:0 0 6px}.rules ul{margin:0 0 6px;padding-left:20px}.rules li{margin:2px 0}
 .rules kbd{display:inline-block;padding:0 7px;border-radius:5px;background:#15181c;box-shadow:inset 0 0 0 1px #5d6670;font:600 14px 'Barlow Semi Condensed',sans-serif;color:#fff}
 .plaque.wide{width:min(620px,100%)}
+@media(max-height:520px){.logo2{margin-bottom:10px}.ball8{width:58px}.ball8 i{font-size:26px}.wordmark b{font-size:34px}.big{font-size:21px;padding:8px 14px 9px;margin-bottom:9px}.plaque{padding:16px 18px 12px}.plaque.bare{width:min(400px,100%)}.btn{min-height:44px;font-size:17px}.scr h2{font-size:20px;margin-bottom:10px}.rules{max-height:58vh}#bGear{top:6px;left:8px}}
 </style>
 <canvas id="menuBg"></canvas>
 <button id="bGear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
@@ -174,6 +179,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big b" data-go="sOnline">Play 8 Pool<br>Online</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 15</div>
     </div>
     <div class="scr hidden" id="sOffline">
       <h2>Play Offline</h2>
@@ -254,7 +260,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
           <li><b>Pause:</b> <kbd>Esc</kbd> or the green menu button.</li>
         </ul>
         <h3>Playing online</h3>
-        <p>Use Quick Match to play anyone who is searching, or create a room and send its 5-letter code to a friend. Each turn has a 45-second timer; if it runs out, your opponent gets ball in hand. The buttons at the bottom send quick messages.</p>
+        <p>Use Quick Match to play anyone who is searching, or create a room and send its 5-letter code to a friend. Each turn has a 39-second timer around your portrait. It turns yellow and starts ticking near the end, then red. If it runs out, your opponent gets ball in hand. The buttons at the bottom send quick messages.</p>
       </div>
       <button class="back" id="bRulesBack">Back</button>
     </div>
@@ -733,7 +739,9 @@ function layout() {
   view.rot = portrait;
   const ext = { x: HL + CUSH_W + RAIL_W + (TRAY_X + 60) / 2 + 10, y: HW + CUSH_W + RAIL_W + 14 };
   view.ox = (TRAY_X + 60) / 2;
-  const top = portrait ? 96 : 118, bot = portrait ? 110 : 34, side = portrait ? 12 : (W < 700 ? 50 : 66);
+  const hudEl = document.getElementById('hud'), hudH = hudEl && !hudEl.classList.contains('hidden') ? hudEl.offsetHeight : (H <= 520 ? 52 : 96);
+  const short = H <= 520;
+  const top = hudH + (short ? 20 : 22), bot = portrait ? 104 : (short ? 6 : 34), side = portrait ? 10 : (W < 900 ? 58 : 66);
   const aw = W - side * 2, ah = H - top - bot;
   const tw = portrait ? ext.y * 2 : ext.x * 2, th = portrait ? ext.x * 2 : ext.y * 2;
   view.sc = Math.min(aw / tw, ah / th);
@@ -1053,6 +1061,7 @@ function play(name, vol, rate, pan, delay) {
   if (name === 'click') key = 'click' + (1 + ((Math.random() * 6) | 0));
   else if (name === 'cue') key = 'cue' + (1 + ((Math.random() * 4) | 0));
   else if (name === 'rail') key = 'rail' + (1 + ((Math.random() * 2) | 0));
+  else if (name === 'tick') key = 'click3';
   const b = snd.buf[key]; if (!b) return;
   const t = snd.ctx.currentTime;
   if (t - snd.last > .04) { snd.last = t; snd.count = 0; }
@@ -1165,7 +1174,7 @@ function drawMenuBg() {
    the free PeerJS broker only introduces them. The host runs the rules and
    sends the result after each shot; both sides animate the same physics. */
 const NET = {
-  peer: null, conn: null, host: false, active: false, code: '', myName: 'Player', names: null, quickOn: false, timers: [],
+  peer: null, peers: [], conn: null, host: false, active: false, code: '', myName: 'Player', names: null, quickOn: false, timers: [],
   PFX: 'eightpoolcards-v1-',
   test: location.hash.includes('bctest'),
   loadLib(cb) {
@@ -1216,72 +1225,91 @@ const NET = {
       this.later(() => { if (!this.active && $('joinNote').textContent.includes('Connecting')) this.fail('joinNote', 'Still connecting… check the code, or ask your friend to make a new room.'); }, 9000);
     });
   },
-  // Quick match: a few well-known "waiting" slots on the broker. Look for someone waiting in any slot;
-  // if nobody is, wait in the first free slot. A waiter in a higher slot keeps checking the lower slots,
-  // so two people can never end up waiting in different slots forever. The waiter frees its slot once matched.
+  // Quick match: a few well-known "waiting" spots on the broker. One "finder" connection checks every spot
+  // at once and joins whoever is waiting; if nobody is, we wait in the lowest free spot right away and keep
+  // checking the lower spots every 2 s, so two players can never wait in different spots for long.
   quick() {
     this.close(); this.host = false; this.quickOn = true;
     const note = t => { const el = $('quickNote'); if (el) el.innerHTML = '<span class="spinner"></span>' + t; };
     const SLOTS = 4, slotId = k => this.PFX + 'qm-' + k;
+    let finder = null, waiter = null, mySlot = -1, matched = false, waitTry = 0;
+    const pending = new Map();
+    const stop = () => !this.quickOn || matched || this.active;
     this.loadLib(ok => {
       if (!ok) return this.fail('quickNote', 'Could not load the connection library. Check your internet.');
       if (this.test) return this.fail('quickNote', 'Quick match is off in test mode.');
-      // try to join whoever waits at slot k; cb(result) with 'ok' | 'empty' | 'busy'
-      const probe = (k, cb) => {
-        let peer, done = false, to = null;
-        const end = r => { if (done) return; done = true; clearTimeout(to); if (r !== 'ok') { try { peer.destroy(); } catch (e) { } } cb(r, peer); };
-        try { peer = new Peer(); } catch (e) { return this.noRTC('quickNote'); }
-        peer.on('open', () => {
-          const c = peer.connect(slotId(k), { reliable: true });
-          to = this.later(() => end('busy'), 12000);
-          c.on('open', () => c.send({ t: 'qm?', name: this.myName, v: 1 }));
-          c.on('data', m => {
-            if (done || !this.quickOn) return;
-            if (m && m.t === 'qm-ok') { done = true; clearTimeout(to); this.quickOn = false; this.host = false; if (this.peer && this.peer !== peer) { try { this.peer.destroy(); } catch (e) { } } this.peer = peer; this.attach(c, true); cb('ok', peer); }
-            else if (m && m.t === 'busy') end('busy');
-          });
-        });
-        peer.on('error', e => { if (e.type === 'peer-unavailable') end('empty'); else if (e.type === 'browser-incompatible') { done = true; this.noRTC('quickNote'); } else end('busy'); });
+      const becomeGuest = c => {
+        if (matched || this.conn) { try { c.send({ t: 'busy' }); c.close(); } catch (e) { } return; }
+        matched = true; this.quickOn = false; this.host = false;
+        if (waiter) { try { waiter.destroy(); } catch (e) { } waiter = null; }
+        this.peer = finder; this.attach(c, true);
       };
-      const search = (k, firstEmpty) => {
-        if (!this.quickOn || this.active) return;
-        if (k >= SLOTS) { if (firstEmpty >= 0) return wait(firstEmpty); return this.later(() => search(0, -1), 1500); }
+      const probe = k => new Promise(res => {
+        const id = slotId(k); let done = false, c = null;
+        const end = r => { if (done) return; done = true; pending.delete(id); clearTimeout(to); if (r !== 'ok' && c) { try { c.close(); } catch (e) { } } res(r); };
+        pending.set(id, end);
+        const to = setTimeout(() => end('slow'), 10000);
+        try { c = finder.connect(id, { reliable: true }); } catch (e) { return end('slow'); }
+        c.on('open', () => { if (stop()) return end('slow'); note('Found a player, connecting…'); c.send({ t: 'qm?', name: this.myName, v: 1 }); });
+        c.on('data', m => { if (!m) return; if (m.t === 'qm-ok') { end('ok'); becomeGuest(c); } else if (m.t === 'busy') end('busy'); });
+      });
+      const sweep = (from, to) => { const ps = []; for (let k = from; k < to; k++) if (k !== mySlot) ps.push(probe(k).then(r => [k, r])); return ps; };
+      const search = () => {
+        if (stop()) return;
         note('Looking for a player…');
-        probe(k, r => { if (r === 'ok') return; search(k + 1, firstEmpty < 0 && r === 'empty' ? k : firstEmpty); });
+        const ps = sweep(0, SLOTS); let waited = false;
+        // as soon as we know a spot is free (and nothing lower is still being checked), wait there
+        const results = {};
+        ps.forEach(p => p.then(([k, r]) => {
+          results[k] = r; if (stop() || waited || mySlot >= 0) return;
+          for (let j = 0; j < SLOTS; j++) { if (results[j] === undefined) return; if (results[j] === 'empty') { waited = true; return wait(j); } }
+          waited = true; this.later(search, 800); // every spot busy or slow: look again shortly
+        }));
+        // don't let one slow spot hold everyone up: after 2.5 s, wait in the lowest free spot found so far
+        this.later(() => { if (stop() || waited || mySlot >= 0) return; for (let j = 0; j < SLOTS; j++) if (results[j] === 'empty') { waited = true; return wait(j); } }, 2500);
       };
       const wait = k => {
-        if (!this.quickOn) return;
-        let peer;
-        try { peer = this.peer = new Peer(slotId(k)); } catch (e) { return this.noRTC('quickNote'); }
-        let scanning = false;
-        const scan = () => {
-          // higher slots look for someone in a lower slot and join them
-          if (!this.quickOn || this.active || scanning || k === 0) return;
-          scanning = true;
-          const step = j => {
-            if (!this.quickOn || this.active) return;
-            if (j >= k) { scanning = false; return; }
-            probe(j, r => { if (r === 'ok') { try { peer.destroy(); } catch (e) { } return; } step(j + 1); });
-          };
-          step(0);
-        };
-        peer.on('open', () => { note('Waiting for an opponent…'); const iv = setInterval(() => { if (!this.quickOn || this.active) clearInterval(iv); else scan(); }, 6000); this.timers.push(iv); });
-        peer.on('connection', c => {
+        if (stop()) return;
+        mySlot = k; let w;
+        try { w = waiter = new Peer(slotId(k)); } catch (e) { return this.noRTC('quickNote'); }
+        this.peers.push(w);
+        w.on('open', () => { note('Waiting for an opponent…'); waitTry = 0; });
+        w.on('connection', c => {
           c.on('data', m => {
             if (!m || m.t !== 'qm?') return;
-            if (this.conn || !this.quickOn) { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); return; }
-            this.host = true; this.quickOn = false; this.attach(c); c.send({ t: 'qm-ok' });
-            this.later(() => { try { peer.disconnect(); } catch (e) { } }, 1500);
+            if (matched || this.conn || !this.quickOn) { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); return; }
+            matched = true; this.host = true; this.quickOn = false;
+            this.peer = w; this.attach(c); c.send({ t: 'qm-ok' });
+            if (finder) { try { finder.destroy(); } catch (e) { } finder = null; }
+            this.later(() => { try { w.disconnect(); } catch (e) { } }, 1500);
             onNet(m);
           });
         });
-        peer.on('error', e => {
-          if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) { } this.later(() => search(0, -1), 300 + Math.random() * 900); }
-          else if (e.type === 'peer-unavailable') { /* a scan probe found nothing; ignore */ }
-          else if (!this.active && this.quickOn) { try { peer.destroy(); } catch (x) { } this.later(() => search(0, -1), 1500); }
+        w.on('error', e => {
+          if (stop()) return;
+          if (e.type === 'unavailable-id') { try { w.destroy(); } catch (x) { } waiter = null; mySlot = -1; this.later(search, 200 + Math.random() * 500); }
+          else if (['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(e.type)) { try { w.destroy(); } catch (x) { } waiter = null; mySlot = -1; this.later(search, Math.min(4000, 800 * ++waitTry)); }
         });
+        // keep checking lower spots so a player waiting there finds us quickly
+        const iv = setInterval(() => { if (stop() || mySlot <= 0) return clearInterval(iv); sweep(0, mySlot); }, 2000);
+        this.timers.push(iv);
       };
-      search(0, -1);
+      const startFinder = tries => {
+        if (!this.quickOn) return;
+        try { finder = new Peer(); } catch (e) { return this.noRTC('quickNote'); }
+        this.peers.push(finder);
+        finder.on('open', search);
+        finder.on('error', e => {
+          if (e.type === 'peer-unavailable') { const m = /peer\s+(\S+)/i.exec(e.message || ''); const f = m && pending.get(m[1]); if (f) f('empty'); return; }
+          if (e.type === 'browser-incompatible') return this.noRTC('quickNote');
+          if (stop()) return;
+          // bad connection to the broker: try again with a short back-off
+          note('Connection is slow, retrying…'); try { finder.destroy(); } catch (x) { }
+          this.later(() => startFinder(tries + 1), Math.min(5000, 700 * (tries + 1)));
+        });
+        finder.on('disconnected', () => { if (!stop()) { try { finder.reconnect(); } catch (x) { } } });
+      };
+      startFinder(0);
     });
   },
   attach(c, guestQuick) {
@@ -1298,7 +1326,8 @@ const NET = {
     this.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); this.timers = [];
     const c = this.conn; this.conn = null; if (c) try { c.close(); } catch (e) { }
     if (this.peer) try { this.peer.destroy(); } catch (e) { }
-    this.peer = null;
+    for (const p of this.peers) try { p.destroy(); } catch (e) { }
+    this.peer = null; this.peers = [];
     if (this.bc) { this.bc.close(); this.bc = null; }
   },
   // same-browser test transport (two tabs), used only with #bctest
@@ -1312,7 +1341,7 @@ const NET = {
 /* ================= APP: game flow, input, HUD, online ================= */
 const $ = id => document.getElementById(id);
 const GH_URL = 'https://idofeig-beep.github.io/8-pool-cards/';
-const TURN_T = 45;
+const TURN_T = 39;
 const store = { get(k, d) { try { const v = localStorage.getItem('cp_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('cp_' + k, JSON.stringify(v)); } catch (e) { } } };
 const cfg = { cloth: CLOTHS[store.get('cloth', 'blue')] ? store.get('cloth', 'blue') : 'blue', guide: store.get('guide', 2), vs: store.get('vs', 80), vm: store.get('vm', 30), on: store.get('on', true), name: store.get('name', ''), sens: store.get('sens', 1) };
 snd.vs = cfg.vs / 100; snd.vm = cfg.vm / 100; snd.on = cfg.on;
@@ -1343,7 +1372,7 @@ function startGame(mode, opts) {
   game.phase = 'aim'; game.ev = null; game.pending = null; game.cueAnim = null; game.ai = null; game.aiPlan = null; game.remote = null;
   game.aim = { dx: 1, dy: 0 }; game.power = 0; setSpin(0, 0); game.call = null;
   showMenu(null);
-  $('hud').classList.remove('hidden'); $('bMenu').classList.remove('hidden'); $('status').classList.remove('hidden'); placeSens(); game.tray = [];
+  $('hud').classList.remove('hidden'); $('bMenu').classList.remove('hidden'); $('status').classList.remove('hidden'); layout(); placeSens(); game.tray = [];
   $('emotes').classList.toggle('hidden', mode !== 'online');
   buildHudIcons(); beginTurn(true);
 }
@@ -1670,8 +1699,15 @@ function updateHud() {
   $('status').textContent = t;
 }
 function updateTimer() {
-  const S = game.S, k = Math.max(0, game.turnLeft / TURN_T);
-  $('a' + S.turn).style.setProperty('--k', (k * 360).toFixed(1) + 'deg');
+  const S = game.S, left = Math.max(0, game.turnLeft), k = left / TURN_T, av = $('a' + S.turn);
+  av.style.setProperty('--k', (k * 360).toFixed(1) + 'deg');
+  av.style.setProperty('--c', left <= 4 ? '#ff3b30' : left <= 10 ? '#ffd21f' : '#46e04f');
+  $('a' + (1 - S.turn)).style.setProperty('--c', '#46e04f');
+  // fast clock ticking near the end of your own turn
+  if (isLocalTurn() && left > 0 && left <= 10) {
+    const gap = left <= 4 ? .25 : .5;
+    if (game.t - (game.lastTick || 0) >= gap) { game.lastTick = game.t; game.tickAlt = !game.tickAlt; play('tick', left <= 4 ? .55 : .4, game.tickAlt ? 2.3 : 1.95); }
+  }
 }
 function toast(text, cls) {
   const t = $('toast'), d = document.createElement('div'); d.textContent = text; if (cls) d.className = cls; t.appendChild(d);
@@ -1707,7 +1743,7 @@ cv.addEventListener('pointerdown', e => {
     if (k >= 0) { game.call = k; play('ui', .3); game.drag = null; return; }
   }
   if (e.pointerType === 'mouse') { game.drag = 'pull'; game.pullStart = { x: e.clientX, y: e.clientY }; game.power = 0; }
-  else { game.drag = 'aimtouch'; aimAt(w); }
+  else { game.drag = 'aimtouch'; game.touch = { x0: e.clientX, y0: e.clientY, w, moved: 0 }; }
 });
 cv.addEventListener('pointermove', e => {
   game.mouse = { x: e.clientX, y: e.clientY };
@@ -1725,7 +1761,14 @@ cv.addEventListener('pointermove', e => {
     const pull = -((e.clientX - game.pullStart.x) * ax + (e.clientY - game.pullStart.y) * ay);
     game.power = Math.max(0, Math.min(1, pull * cfg.sens / Math.min(400, view.H * .58))); updatePower(); return;
   }
-  if (game.drag === 'aimtouch') { aimAt(w); return; }
+  if (game.drag === 'aimtouch') {
+    const T = game.touch; T.moved = Math.max(T.moved, Math.hypot(e.clientX - T.x0, e.clientY - T.y0));
+    const a0 = Math.atan2(T.w.y - c.y, T.w.x - c.x), a1 = Math.atan2(w.y - c.y, w.x - c.x);
+    let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    // further from the cue ball = finer control; sensitivity setting applies too
+    if (Math.hypot(w.x - c.x, w.y - c.y) > 3 * R) nudgeAimRaw(da * .55 * cfg.sens);
+    T.w = w; return;
+  }
   if (e.pointerType === 'mouse' && !game.drag) {
     if (game.lockAim && Math.hypot(e.clientX - game.lockAim.x, e.clientY - game.lockAim.y) < 30) { game.prevW = w; return; }
     game.lockAim = null;
@@ -1739,6 +1782,7 @@ cv.addEventListener('pointermove', e => {
   }
 });
 const endDrag = e => {
+  if (game.drag === 'aimtouch' && game.touch && game.touch.moved < 10 && isLocalTurn()) aimAt(toWorld(e.clientX, e.clientY));
   if (game.drag === 'pull') { if (game.power > .02 && isLocalTurn()) shoot(shotFromPower()); else { game.power = 0; updatePower(); } }
   if (game.drag === 'place') { const c = game.B[0]; if (!game.placeOk && game.lastValid) { c.x = game.lastValid.x; c.y = game.lastValid.y; c.dirty = true; } game.placeOk = true; }
   game.drag = null;
@@ -1904,6 +1948,9 @@ addEventListener('message', async e => {
 });
 
 /* ---------- boot ---------- */
+const relayout = () => { layout(); placeSens(); view.menuBgOk = false; if (!game.mode && !$('menu').classList.contains('hidden')) { drawMenuBg(); view.menuBgOk = true; } updatePower(); };
+addEventListener('orientationchange', () => setTimeout(relayout, 250));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(relayout, 50));
 addEventListener('resize', () => { layout(); placeSens(); view.menuBgOk = false; if (!game.mode && !$('menu').classList.contains('hidden')) { drawMenuBg(); view.menuBgOk = true; } });
 layout(); sndIcon();
 game.B = rackBalls(Math.random); game.S = newRules(0);
