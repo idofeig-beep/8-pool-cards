@@ -6,7 +6,7 @@
 <title>8 Pool Cards</title>
 <meta name="claude:search" content="8 Pool Cards is an 8-ball pool game on a top-down billiards table with rolling numbered balls, real ball physics and spin. Aim the cue, pull back to set power and pocket solids or stripes before sinking the 8 ball. Play the computer, pass and play, or online with a friend by room code or quick match. Looks like a bright arcade pool table with blue felt, glossy red rails and chrome corners.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Lilita+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Lilita+One&family=Playpen+Sans:wght@600;800&family=Secular+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: late-night pool hall, warm and confident
    IDEA: a real 9-foot table under a hanging lamp: felt, walnut, brass, chalk
@@ -58,11 +58,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
  .ib{width:42px;height:42px;top:5px;border-radius:11px}.ib svg{width:24px;height:24px}#bSnd{display:none}#spinBtn{width:44px;height:44px;top:4px;right:8px}#status{top:55px;font-size:12px;padding:2px 10px}#toast{top:76px}#toast div{font-size:14px;padding:6px 14px}}
 </style>
 <div id="hud" class="hidden">
-  <div class="side l" id="p0"><div class="nm"></div><div class="slots"></div></div>
+  <div class="side l" id="p0"><div class="nmRow"><div class="nm"></div><div class="ccount" id="cc0"></div></div><div class="slots"></div></div>
   <div class="av" id="a0"><span></span></div>
   <div id="mid"><canvas id="rackIcon" width="144" height="120"></canvas></div>
   <div class="av" id="a1"><span></span></div>
-  <div class="side r" id="p1"><div class="nm"></div><div class="slots"></div></div>
+  <div class="side r" id="p1"><div class="nmRow"><div class="nm"></div><div class="ccount" id="cc1"></div></div><div class="slots"></div></div>
 </div>
 <div id="status" class="hidden"></div>
 <button class="ib hidden" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 5.5h18v3H3zm0 5h18v3H3zm0 5h18v3H3z"/></svg></button>
@@ -108,6 +108,36 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #sensBox input{width:100%;height:26px;accent-color:#5ec2ff}
 </style>
 <div id="sensBox" class="hidden"><label for="sens">Mouse sensitivity <b id="sensV">1.0x</b></label><input type="range" id="sens" min="0.2" max="2" step="0.1"></div>
+<style>
+.nmRow{display:flex;align-items:center;gap:7px;max-width:100%}.side.r .nmRow{flex-direction:row-reverse}
+.ccount{display:flex;gap:3px}.ccount i{width:12px;height:17px;border-radius:3px;background:linear-gradient(135deg,#9b84ff,#3b2a8a);box-shadow:0 0 0 1.5px #fff,0 2px 3px rgba(0,0,0,.5)}
+#hand{position:fixed;z-index:4;display:flex;flex-direction:column;gap:var(--cg,12px)}
+#hand.row{flex-direction:row}
+.cslot{position:relative;width:var(--cw,100px);height:var(--ch,140px);border-radius:12px;border:2px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.025)}
+.card{position:absolute;inset:-2px;padding:0;border-radius:12px;font-size:calc(var(--cw,100px) * .13);transition:transform .18s ease-out,box-shadow .18s;box-shadow:0 6px 14px rgba(0,0,0,.55)}
+.card:hover,.card:focus-visible{transform:translateX(-12px) scale(1.06);box-shadow:0 14px 28px rgba(0,0,0,.6);outline:none}
+#hand.row .card:hover{transform:translateY(-12px) scale(1.06)}
+.cface{position:absolute;inset:0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ background:repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 2px,transparent 2px 6px),radial-gradient(circle at 50% 42%,#2d3848,#151c26 72%);
+ box-shadow:inset 0 0 0 2px var(--cc),inset 0 0 0 5px #0c1117,inset 0 0 0 6px rgba(255,255,255,.14)}
+.ctitle{width:100%;text-align:center;font:normal 1em/1.1 'Secular One','Lilita One',sans-serif;letter-spacing:.3px;color:#fff;padding:.42em .3em .35em;background:linear-gradient(var(--cc),color-mix(in srgb,var(--cc) 55%,#000));-webkit-text-stroke:.16em #000;paint-order:stroke fill}
+.cart{flex:1;width:100%;display:grid;place-items:center;min-height:0}.cart svg{width:88%;height:auto;max-height:100%}
+.chint{font:700 .62em 'Playpen Sans',sans-serif;color:#dfe7ee;padding:0 0 .8em}.chint b{display:inline-block;min-width:1.5em;padding:0 .3em;border-radius:4px;background:#0c1117;box-shadow:inset 0 0 0 1px #5d6670;color:#fff}
+.cface.back{transform:rotateY(180deg);justify-content:flex-start}.cface.back p{flex:1;margin:0;padding:.5em .6em .3em;font:800 1.18em/1.3 'Playpen Sans','Lilita One',sans-serif;color:#fff;-webkit-text-stroke:.22em #000;paint-order:stroke fill;display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.2px}
+.cface.back p em{font-style:normal;color:#ffd21f}
+#cardView{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(5,10,16,.62);perspective:1400px}
+#bigWrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+#bigCard{position:relative;width:min(300px,62vw,calc((100vh - 140px) * .7));aspect-ratio:.7;font-size:28px;transition:transform .45s cubic-bezier(.2,.85,.25,1)}
+#bigCard .cinner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.3,1)}
+#bigCard.flipped .cinner{transform:rotateY(180deg)}
+#bigCard .ctitle{font-size:1.15em}
+#bigCard .cface{box-shadow:inset 0 0 0 3px var(--cc),inset 0 0 0 8px #0c1117,inset 0 0 0 9px rgba(255,255,255,.14),0 24px 50px rgba(0,0,0,.6)}
+#cardBtns{display:flex;gap:8px}#cardBtns .btn{min-height:44px;font-size:16px;padding:6px 16px}#cardBtns .btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-height:520px){#bigCard{font-size:18px}}
+#cardWhy{min-height:18px;font-size:14px;color:#ffd21f;font-weight:600;text-align:center}
+</style>
+<div id="hand" class="hidden"></div>
+<div id="cardView" class="hidden"><div id="bigWrap"><div id="bigCard"></div><div id="cardBtns"><button class="btn" id="cardFlip">Flip (Q)</button><button class="btn pri" id="cardUse">Use (E)</button><button class="btn" id="cardClose">Close</button></div><div id="cardWhy"></div></div></div>
 <div id="emotes" class="hidden"><button data-e="Nice shot!">Nice shot!</button><button data-e="Good luck">Good luck</button><button data-e="Oops">Oops</button><button data-e="GG">GG</button></div>
 
 <style>
@@ -179,7 +209,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big b" data-go="sOnline">Play 8 Pool<br>Online</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 17</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 18</div>
     </div>
     <div class="scr hidden" id="sOffline">
       <h2>Play Offline</h2>
@@ -248,6 +278,9 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
         <p>After a foul, your opponent gets ball in hand: they can place the cue ball anywhere on the table.</p>
         <h3>Sinking the 8</h3>
         <p>Once your group is cleared, you shoot at the 8 and call a pocket. The called pocket glows; click another pocket to change it. Sink the 8 there to win. You lose if you sink the 8 before your group is cleared, sink it in a different pocket, or scratch while sinking it.</p>
+        <h3>Cards</h3>
+        <p>You can hold up to 3 cards; they sit in the slots to the right of the ball tube. Hover to lift one, click it to look at it, press <kbd>Q</kbd> to flip it and read what it does, and <kbd>E</kbd> to use it. One card per turn, not on the break. Your opponent only sees how many cards you hold. For now you draw a new card every second turn you get.</p>
+        <p><b>Spider Web:</b> pick a pocket. For 3 turns a web covers it, and any ball that would drop in bounces softly back out.</p>
         <h3>Controls (PC)</h3>
         <ul>
           <li><b>Aim:</b> move the mouse. The white line shows where the cue ball goes and where the ball you hit will roll.</li>
@@ -320,6 +353,10 @@ const TABLE = (() => {
   }
   return { polys, segs, pockets };
 })();
+
+/* pockets covered by a Spider Web card (indices into TABLE.pockets); shared by live play and AI sims */
+const WEBS = new Set();
+function syncWebs(S) { WEBS.clear(); for (const w of (S && S.webs) || []) WEBS.add(w.k); }
 
 /* ---------- balls ---------- */
 function newBall(n, x, y) { return { n, x, y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0, on: true, rx: 0, ry: 0, rz: 0, M: [1, 0, 0, 0, -1, 0, 0, 0, -1], dirty: true, sink: -1, pk: -1 }; }
@@ -453,7 +490,18 @@ function stepWorld(B, dt, ev, snd) {
     // pockets
     for (let k = 0; k < 6; k++) {
       const p = TABLE.pockets[k], dx = b.x - p.x, dy = b.y - p.y;
-      if (dx * dx + dy * dy < p.r * p.r) { sinkBall(b, k, ev, snd); break; }
+      if (dx * dx + dy * dy < p.r * p.r) {
+        if (WEBS.has(k)) {
+          // the web catches it and throws it gently back out the way it came
+          const d = Math.sqrt(dx * dx + dy * dy) || 1, nx = dx / d, ny = dy / d, sp = Math.hypot(b.vx, b.vy);
+          const out = Math.min(380, 120 + sp * .08);
+          b.vx = nx * out; b.vy = ny * out;
+          b.wx = b.wy = b.wz = 0; b.x = p.x + nx * (p.r + 1); b.y = p.y + ny * (p.r + 1);
+          if (snd) snd('web', sp, b.x);
+          break;
+        }
+        sinkBall(b, k, ev, snd); break;
+      }
     }
     if (b.on && (Math.abs(b.x) > HL + 20 || Math.abs(b.y) > HW + 20)) {
       let best = 0, bd = 1e12;
@@ -520,7 +568,7 @@ function castRay(B, cx, cy, dx, dy, skip) {
 }
 
 /* ---------- rules (8-ball, WPA-style) ---------- */
-function newRules(breaker) { return { turn: breaker, groups: [null, null], open: true, isBreak: true, bih: true, kitchen: true, winner: -1, reason: '', shots: 0 }; }
+function newRules(breaker) { return { turn: breaker, groups: [null, null], open: true, isBreak: true, bih: true, kitchen: true, winner: -1, reason: '', shots: 0, hands: [['web'], ['web']], webs: [], usedCard: false, visits: [0, 0] }; }
 function groupLeft(B, g) { return B.filter(b => b.on && groupOf(b.n) === g).length; }
 function needsEight(S, B, p) { const g = S.groups[p]; return !!g && groupLeft(B, g) === 0; }
 function legalTarget(S, B, p, n) {
@@ -609,6 +657,7 @@ function potCandidates(S, B, p, cx, cy) {
   for (const b of B) {
     if (!b.on || !legalTarget(S, B, p, b.n)) continue;
     TABLE.pockets.forEach((pk, k) => {
+      if (WEBS.has(k)) return;
       const tx = pk.mx, ty = pk.my;
       let ox = tx - b.x, oy = ty - b.y; const od = Math.hypot(ox, oy); ox /= od; oy /= od;
       if (pk.side && Math.abs(oy) < .42) return; // too shallow into a side pocket
@@ -742,13 +791,27 @@ function layout() {
   const hudEl = document.getElementById('hud'), hudH = hudEl && !hudEl.classList.contains('hidden') ? hudEl.offsetHeight : (H <= 520 ? 52 : 96);
   const short = H <= 520;
   const top = hudH + (short ? 20 : 22), bot = portrait ? 104 : (short ? 6 : 34), side = portrait ? 10 : (W < 900 ? 58 : 66);
-  const aw = W - side * 2, ah = H - top - bot;
+  // card slots: a column right of the ball tube (landscape) or a row under it (upright phone)
+  const cg = short ? 6 : 12;
+  let cw, ch, extraR = 0, extraB = 0;
+  if (portrait) { cw = Math.min(92, (W - 40 - cg * 2) / 3); ch = cw / .7; extraB = ch + 18; }
+  else { ch = Math.min(176, (H - top - bot - cg * 2) / 3); cw = ch * .7; extraR = cw + (short ? 16 : 26); }
+  view.card = { cw, ch, cg, extraR, extraB };
+  const aw = W - side * 2 - extraR, ah = H - top - bot - extraB;
   const tw = portrait ? ext.y * 2 : ext.x * 2, th = portrait ? ext.x * 2 : ext.y * 2;
   view.sc = Math.min(aw / tw, ah / th);
-  view.cx = W / 2; view.cy = top + ah / 2;
+  view.cx = (W - extraR) / 2; view.cy = top + ah / 2;
   view.tableKey = '';
   const tubeRight = toScreen(HL + CUSH_W + RAIL_W + TRAY_X + R + 14, 0);
-  view.freeRight = portrait ? 0 : W - tubeRight.x;
+  view.freeRight = portrait ? 0 : W - tubeRight.x - cw - 30;
+  const hand = document.getElementById('hand');
+  if (hand) {
+    hand.style.setProperty('--cw', cw + 'px'); hand.style.setProperty('--ch', ch + 'px'); hand.style.setProperty('--cg', cg + 'px');
+    hand.classList.toggle('row', portrait);
+    const tl = toScreen(-HL - CUSH_W - RAIL_W, -HW - CUSH_W - RAIL_W), br = toScreen(HL + CUSH_W + RAIL_W, HW + CUSH_W + RAIL_W);
+    if (portrait) { const rowW = cw * 3 + cg * 2; hand.style.left = (W - rowW) / 2 + 'px'; hand.style.top = (tubeRight.y + 14) + 'px'; }
+    else { const tTop = Math.min(tl.y, br.y), tBot = Math.max(tl.y, br.y), colH = ch * 3 + cg * 2; hand.style.left = (tubeRight.x + (short ? 10 : 18)) + 'px'; hand.style.top = (tTop + (tBot - tTop - colH) / 2) + 'px'; }
+  }
 }
 function worldTransform(ctx) {
   const s = view.sc * view.dpr;
@@ -1062,6 +1125,7 @@ function play(name, vol, rate, pan, delay) {
   else if (name === 'cue') key = 'cue' + (1 + ((Math.random() * 4) | 0));
   else if (name === 'rail') key = 'rail' + (1 + ((Math.random() * 2) | 0));
   else if (name === 'tick') key = 'click3';
+  else if (name === 'web') { key = 'rail2'; rate = (rate || 1) * .7; }
   const b = snd.buf[key]; if (!b) return;
   const t = snd.ctx.currentTime;
   if (t - snd.last > .04) { snd.last = t; snd.count = 0; }
@@ -1076,6 +1140,7 @@ function physSound(kind, sp, x) {
   const pan = view.rot ? 0 : x / HL * .6;
   if (kind === 'click') { const v = Math.pow(Math.min(1, sp / 3200), .75); if (v > .02) play('click', v * 1.1, .92 + Math.random() * .16, pan); }
   else if (kind === 'rail') { const v = Math.pow(Math.min(1, sp / 3000), .8); if (v > .03) play('rail', v * 1.2, .9 + Math.random() * .2, pan); }
+  else if (kind === 'web') { play('web', .5 + Math.min(.5, sp / 4000), .75, pan); }
   else if (kind === 'pocket') { play('pocket', .55 + Math.min(.6, sp / 3000), .95 + Math.random() * .1, pan); play('gutter', .32, 1, pan, .55); }
 }
 
@@ -1338,6 +1403,196 @@ const NET = {
   }
 };
 
+/* ================= CARDS: hand, inspect/flip/use, card art ================= */
+const MAX_HAND = 3;
+const CARDS = {
+  web: {
+    name: 'Spider Web', color: '#7b5cff', turns: 3,
+    desc: 'Pick a pocket. For <em>3 turns</em> no ball can go in there. They <em>bounce back out!</em>',
+    art: () => webArt()
+  }
+};
+
+/* --- hand-drawn white line art (chalk style): every line is drawn twice with a little wobble --- */
+function sketchSeed(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+function sketchLine(r, x1, y1, x2, y2, wob) {
+  wob = wob ?? 1.6;
+  const mx = (x1 + x2) / 2 + (r() - .5) * wob * 2, my = (y1 + y2) / 2 + (r() - .5) * wob * 2;
+  const j = () => (r() - .5) * wob;
+  return `M${(x1 + j()).toFixed(1)} ${(y1 + j()).toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${(x2 + j()).toFixed(1)} ${(y2 + j()).toFixed(1)}`;
+}
+function webArt() {
+  const r = sketchSeed(7), cx = 100, cy = 104, spokes = 9, paths = [];
+  const ang = i => -Math.PI / 2 + i / spokes * Math.PI * 2 + (r() - .5) * .12;
+  const A = Array.from({ length: spokes }, (_, i) => ang(i)), Rr = 78;
+  // spokes
+  for (const a of A) { const ex = cx + Math.cos(a) * Rr, ey = cy + Math.sin(a) * Rr * .92; paths.push(sketchLine(r, cx, cy, ex, ey, 1.4)); paths.push(sketchLine(r, cx, cy, ex, ey, 2.2)); }
+  // rings that sag toward the middle between spokes
+  for (const rr of [14, 27, 41, 55, 69]) {
+    for (let i = 0; i < spokes; i++) {
+      const a1 = A[i], a2 = A[(i + 1) % spokes] + (i === spokes - 1 ? Math.PI * 2 : 0), am = (a1 + a2) / 2;
+      const p1 = [cx + Math.cos(a1) * rr, cy + Math.sin(a1) * rr * .92], p2 = [cx + Math.cos(a2) * rr, cy + Math.sin(a2) * rr * .92];
+      const sag = rr * .78, cxp = cx + Math.cos(am) * sag + (r() - .5) * 2, cyp = cy + Math.sin(am) * sag * .92 + (r() - .5) * 2;
+      paths.push(`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} Q${cxp.toFixed(1)} ${cyp.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`);
+    }
+  }
+  // a little spider hanging on its thread
+  const sx = 150, sy = 54;
+  paths.push(sketchLine(r, sx, 6, sx, sy - 6, 1));
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {
+    const a0 = (-.7 + k * .45), kx = sx + s * (8 + k * 1.5), ky = sy - 3 + k * 3.5;
+    paths.push(`M${sx + s * 4} ${sy + k * 2 - 2} Q${kx + s * 3} ${ky - 6 + a0 * 2} ${kx + s * 8} ${ky + 4}`);
+  }
+  return `<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" filter="url(#chalk)">
+    <path d="${paths.join(' ')}" stroke-width="2.1" opacity=".92"/>
+    <ellipse cx="${sx}" cy="${sy}" rx="6" ry="7.5" stroke-width="2.2"/><circle cx="${sx}" cy="${sy - 9.5}" r="3.6" stroke-width="2"/>
+  </g>`;
+}
+function cardSVG(id) {
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><filter id="chalk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs>${CARDS[id].art()}</svg>`;
+}
+function cardFront(id, big) {
+  const c = CARDS[id];
+  return `<div class="cface front" style="--cc:${c.color}"><div class="ctitle">${c.name}</div><div class="cart">${cardSVG(id)}</div>${big ? '<div class="chint"><b>Q</b> flip &nbsp; <b>E</b> use</div>' : ''}</div>`;
+}
+function cardBack(id) {
+  const c = CARDS[id];
+  return `<div class="cface back" style="--cc:${c.color}"><div class="ctitle">${c.name}</div><p><span>${c.desc}</span></p><div class="chint"><b>Q</b> flip back &nbsp; <b>E</b> use</div></div>`;
+}
+
+/* --- hand on screen --- */
+const handUI = { view: null, flipped: false };
+function myHandIndex() {
+  // whose hand is shown on this screen
+  if (game.mode === 'online' || game.mode === 'ai') return game.me;
+  return game.S ? game.S.turn : 0;
+}
+function renderHand() {
+  const el = $('hand'); if (!el) return;
+  if (!game.mode || !game.S || !game.S.hands) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  const h = game.S.hands[myHandIndex()] || [];
+  el.innerHTML = Array.from({ length: MAX_HAND }, (_, i) => { const id = h[i]; return `<div class="cslot">${id ? `<button class="card" data-i="${i}" style="--cc:${CARDS[id].color}" aria-label="${CARDS[id].name}">${cardFront(id, false)}</button>` : ''}</div>`; }).join('');
+  el.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => { play('ui', .3); openCard(+b.dataset.i); }));
+  updateCardCounts();
+}
+function updateCardCounts() {
+  // the other player only sees how many cards you hold
+  [0, 1].forEach(i => {
+    const n = (game.S && game.S.hands && game.S.hands[i] || []).length, el = $('cc' + i);
+    if (el) el.innerHTML = Array.from({ length: n }, () => '<i></i>').join('');
+  });
+}
+function openCard(i) {
+  const id = (game.S.hands[myHandIndex()] || [])[i]; if (!id) return;
+  handUI.view = { i, id }; handUI.flipped = false;
+  $('cardView').classList.remove('hidden');
+  $('bigCard').innerHTML = `<div class="cinner">${cardFront(id, true)}${cardBack(id)}</div>`;
+  $('bigCard').classList.remove('flipped');
+  updateUseButton();
+  const src = document.querySelector(`#hand .card[data-i="${i}"]`), big = $('bigCard');
+  if (src) {
+    const a = src.getBoundingClientRect(); big.style.transition = 'none'; big.style.transform = '';
+    const b = big.getBoundingClientRect(), sc = a.width / b.width;
+    big.style.transform = `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px,${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${sc})`;
+    big.getBoundingClientRect();
+    requestAnimationFrame(() => { big.style.transition = ''; big.style.transform = ''; });
+  }
+}
+function closeCard() { handUI.view = null; $('cardView').classList.add('hidden'); }
+function flipCard() { if (!handUI.view) return; handUI.flipped = !handUI.flipped; $('bigCard').classList.toggle('flipped', handUI.flipped); play('ui', .25, 1.3); }
+function cardBlockReason() {
+  const S = game.S;
+  if (!isLocalTurn() || myHandIndex() !== S.turn) return 'You can use cards on your turn';
+  if (S.isBreak) return 'Cards can be used after the break';
+  if (S.usedCard) return 'One card per turn';
+  return '';
+}
+function updateUseButton() { const why = cardBlockReason(); $('cardUse').disabled = !!why; $('cardWhy').textContent = why; }
+function useViewedCard() {
+  if (!handUI.view) return;
+  const why = cardBlockReason(); if (why) { $('cardWhy').textContent = why; return; }
+  const { id } = handUI.view; closeCard();
+  if (id === 'web') { game.cardMode = { id }; updateHud(); toast('Choose a pocket for the Spider Web'); }
+}
+// apply a card for player p (called locally, by the AI, and when the opponent's message arrives)
+function applyCard(p, id, arg, fromNet) {
+  const S = game.S, h = S.hands[p], i = h.indexOf(id);
+  if (i < 0) return false;
+  h.splice(i, 1); S.usedCard = true;
+  if (id === 'web') { S.webs = S.webs.filter(w => w.k !== arg); S.webs.push({ k: arg, turns: CARDS.web.turns }); syncWebs(S); play('web', 1, 1); }
+  if (game.mode === 'online' && !fromNet) NET.send({ t: 'card', p, id, arg });
+  const mine = p === myHandIndex() && game.mode !== 'local';
+  banner(mine || game.mode === 'local' ? CARDS[id].name.toUpperCase() + '!' : `${game.players[p].name.toUpperCase()} USED ${CARDS[id].name.toUpperCase()}`);
+  renderHand(); updateHud();
+  return true;
+}
+// at the end of each shot: webs wear off with each new turn, and new turns can deal cards
+function cardsAfterShot(shooter) {
+  const S = game.S; if (!S.hands) return;
+  if (game.mode === 'practice') { if (S.hands[0].length < MAX_HAND) S.hands[0].push('web'); S.usedCard = false; S.webs.forEach(w => w.turns--); S.webs = S.webs.filter(w => w.turns > 0); syncWebs(S); return; }
+  if (S.turn !== shooter && S.winner < 0) newVisit();
+}
+function newVisit() {
+  const S = game.S;
+  S.webs.forEach(w => w.turns--); S.webs = S.webs.filter(w => w.turns > 0); syncWebs(S);
+  S.usedCard = false;
+  // TEMPORARY rule until we pick one: every 2nd turn you get, you draw a card (max 3)
+  const p = S.turn; S.visits[p] = (S.visits[p] || 0) + 1;
+  if (S.visits[p] % 2 === 0 && S.hands[p].length < MAX_HAND) { S.hands[p].push('web'); S.drew = p; } else S.drew = -1;
+}
+// draw webs over the pockets
+function drawWebs(g) {
+  if (!game.S || !game.S.webs) return;
+  for (const w of game.S.webs) {
+    const ho = holeOf(TABLE.pockets[w.k]), r = ho.r * 1.02, cx = ho.x, cy = ho.y, sp = 12;
+    g.save(); g.beginPath(); g.arc(cx, cy, ho.r + 4, 0, Math.PI * 2); g.clip();
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 4; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3.2; g.lineCap = 'round';
+    const A = Array.from({ length: sp }, (_, i) => i / sp * Math.PI * 2 + .2);
+    g.beginPath(); for (const a of A) { g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } g.stroke();
+    g.lineWidth = 2.6;
+    for (const rr of [.18, .34, .5, .66, .82, .97]) {
+      g.beginPath();
+      for (let i = 0; i < sp; i++) {
+        const a1 = A[i], a2 = A[(i + 1) % sp] + (i === sp - 1 ? Math.PI * 2 : 0), am = (a1 + a2) / 2, R1 = r * rr;
+        g.moveTo(cx + Math.cos(a1) * R1, cy + Math.sin(a1) * R1);
+        g.quadraticCurveTo(cx + Math.cos(am) * R1 * .8, cy + Math.sin(am) * R1 * .8, cx + Math.cos(a2) * R1, cy + Math.sin(a2) * R1);
+      }
+      g.stroke();
+    }
+    g.restore();
+    // turns left badge
+    g.save(); g.translate(cx + (cx ? Math.sign(cx) : 0) * ho.r * .55 + (cx ? 0 : ho.r * .9), cy + Math.sign(cy) * ho.r * .55); if (view.rot) g.rotate(-Math.PI / 2);
+    g.beginPath(); g.arc(0, 0, 20, 0, Math.PI * 2); g.fillStyle = 'rgba(30,20,60,.9)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
+    g.fillStyle = '#fff'; g.font = 'bold 26px Lilita One, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(w.turns), 0, 1);
+    g.restore();
+  }
+}
+// highlight pockets while choosing where to put a web
+function drawPocketChoice(g) {
+  if (!game.cardMode) return;
+  const pulse = .5 + .5 * Math.sin(game.t * 6);
+  TABLE.pockets.forEach((p, k) => {
+    const ho = holeOf(p), taken = game.S.webs.some(w => w.k === k);
+    g.beginPath(); g.arc(ho.x, ho.y, ho.r + 10 + pulse * 8, 0, Math.PI * 2);
+    g.lineWidth = 6; g.strokeStyle = taken ? 'rgba(255,255,255,.25)' : `rgba(180,150,255,${.55 + .4 * pulse})`; g.stroke();
+  });
+}
+// computer opponent: drop a web on the pocket that would help you the most
+function aiMaybeUseCard() {
+  const S = game.S, me = S.turn, op = 1 - me;
+  if (S.isBreak || S.usedCard || !S.hands[me].includes('web')) return;
+  if (Math.random() < .35) return; // doesn't always use it straight away
+  const opp = game.B.filter(b => b.on && b.n && (S.groups[op] ? groupOf(b.n) === S.groups[op] : b.n !== 8));
+  let best = -1, bs = 0;
+  TABLE.pockets.forEach((p, k) => {
+    if (S.webs.some(w => w.k === k)) return;
+    const sc = opp.reduce((a, b) => a + Math.max(0, 1 - Math.hypot(b.x - p.mx, b.y - p.my) / 600), 0);
+    if (sc > bs) { bs = sc; best = k; }
+  });
+  if (best >= 0 && bs > .6) applyCard(me, 'web', best);
+}
+
 /* ================= APP: game flow, input, HUD, online ================= */
 const $ = id => document.getElementById(id);
 const GH_URL = 'https://idofeig-beep.github.io/8-pool-cards/';
@@ -1369,6 +1624,9 @@ function startGame(mode, opts) {
   else game.B = rackBalls(Math.random);
   game.breaker = opts.breaker ?? (mode === 'ai' ? (game.breaker === 0 && game.S ? 1 : 0) : 0);
   game.S = opts.S || newRules(game.breaker);
+  if (!game.S.hands) Object.assign(game.S, { hands: [['web'], ['web']], webs: [], usedCard: false, visits: [0, 0] });
+  if (mode === 'practice') game.S.hands = [['web', 'web', 'web'], []];
+  syncWebs(game.S); game.cardMode = null; closeCard();
   game.phase = 'aim'; game.ev = null; game.pending = null; game.cueAnim = null; game.ai = null; game.aiPlan = null; game.remote = null;
   game.aim = { dx: 1, dy: 0 }; game.power = 0; setSpin(0, 0); game.call = null;
   showMenu(null);
@@ -1391,7 +1649,8 @@ function beginTurn(first) {
   const p = cur();
   if (p.type === 'ai') { game.aiDelay = .7; }
   else if (!first && (game.mode === 'online' || game.mode === 'ai') && p.type === 'human') play('turn', .35);
-  updateHud(); updatePower();
+  updateHud(); updatePower(); renderHand(); game.aiCardTried = false;
+  if (S.drew >= 0 && S.drew === myHandIndex() && !first && game.mode !== 'practice') { toast('You drew a card: ' + CARDS[S.hands[S.drew][S.hands[S.drew].length - 1]].name, 'good'); S.drew = -1; }
   const humanTurn = p.type === 'human';
   $('spinBtn').classList.toggle('hidden', !humanTurn); $('power').classList.toggle('hidden', !humanTurn); $('spin').classList.add('hidden');
 }
@@ -1420,6 +1679,7 @@ function onShotEnd() {
   const S = game.S, shooter = S.turn;
   const out = resolveShot(S, game.ev, game.B, game.preOn, game.shotCall, game.mode === 'practice');
   if (out.respot8) { const b8 = game.B.find(b => b.n === 8); const f = freeSpot(game.B.filter(b => b.n !== 8), FOOT_X, 0, 1); b8.on = true; b8.x = f.x; b8.y = f.y; b8.sink = -1; b8.dirty = true; }
+  cardsAfterShot(shooter);
   const res = { msgs: out.msgs, foul: out.foul, shooter };
   if (game.mode === 'practice' && !game.B.some(b => b.on && b.n)) { res.msgs = res.msgs.concat(['Table cleared! Shots: ' + S.shots]); setTimeout(() => { game.B = rackBalls(Math.random); game.S = newRules(0); game.tray = []; beginTurn(true); }, 2200); }
   // online: send the raw result; each player words it for themselves
@@ -1450,7 +1710,7 @@ function banner(text) {
 function packBalls() { return game.B.map(b => [b.n, Math.round(b.x * 1000) / 1000, Math.round(b.y * 1000) / 1000, b.on ? 1 : 0]); }
 function applyState(st) {
   game.pending = null;
-  game.S = st.S;
+  game.S = st.S; syncWebs(game.S);
   for (const [n, x, y, on] of st.balls) {
     const b = game.B.find(q => q.n === n); if (!b) continue;
     if (Math.abs(b.x - x) > .01 || Math.abs(b.y - y) > .01) b.dirty = true;
@@ -1483,6 +1743,7 @@ function runAI(dt) {
   if (game.phase !== 'aim' || !cur() || cur().type !== 'ai') return;
   if (game.aiDelay > 0) { game.aiDelay -= dt * (game.speed || 1); return; }
   if (!game.aiPlan) {
+    if (!game.ai && !game.aiCardTried) { game.aiCardTried = true; aiMaybeUseCard(); }
     if (!game.ai) game.ai = aiThink(game.S, game.B, game.aiLevel, Math.random);
     const t0 = performance.now();
     while (performance.now() - t0 < 9) { const r = game.ai.next(); if (r.done) { game.aiPlan = r.value; game.aiT = 0; game.ai = null; break; } }
@@ -1537,7 +1798,7 @@ function update(dt) {
   if (game.mode === 'online' && game.phase === 'aim') {
     game.turnLeft -= dt;
     if (NET.host && game.turnLeft <= 0) {
-      const S = game.S; S.turn = 1 - S.turn; S.bih = true; S.kitchen = false; S.isBreak = false;
+      const S = game.S; S.turn = 1 - S.turn; S.bih = true; S.kitchen = false; S.isBreak = false; newVisit();
       const res = { msgs: ['Time ran out'], foul: null, shooter: 1 - S.turn, timeout: true };
       NET.send({ t: 'state', S, balls: packBalls(), res }); showResult(res); beginTurn(false);
     }
@@ -1559,8 +1820,10 @@ function render() {
   if (game.phase === 'aim' && S.bih && (isLocalTurn())) {
     if (S.kitchen) { g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(-HL, -HW, HL / 2, HW * 2); }
   }
+  drawWebs(g);
   drawBalls(g, game.B, game.t);
   drawTray(g);
+  drawPocketChoice(g);
   if (game.phase === 'aim' && S.bih && c.on) {
     const pulse = .5 + .5 * Math.sin(game.t * 5);
     g.lineWidth = 3 / view.sc; g.strokeStyle = game.drag === 'place' && !game.placeOk ? 'rgba(224,87,74,.9)' : `rgba(255,255,255,${.35 + .35 * pulse})`;
@@ -1642,17 +1905,17 @@ function drawGuide(g, c, aim, call) {
   }
   if (mode === 0) return;
   g.lineCap = 'round';
-  const CAP = 1100, L = Math.min(r.t, CAP);
+  const L = Math.min(r.t, 4000);
   const ol = (draw, col, w) => { g.strokeStyle = 'rgba(0,15,35,.55)'; g.lineWidth = (w + 2.4) * px; draw(); g.stroke(); g.strokeStyle = col; g.lineWidth = w * px; draw(); g.stroke(); };
   ol(() => { g.beginPath(); g.moveTo(c.x + aim.dx * R, c.y + aim.dy * R); g.lineTo(c.x + aim.dx * L, c.y + aim.dy * L); }, 'rgba(255,255,255,.95)', 2);
-  if (!r.hit || r.t > CAP) return;
+  if (!r.hit) return;
   const gx = r.x, gy = r.y;
   let bad = false;
   if (r.hit.type === 'ball') bad = !legalTarget(S, game.B, myTurn, r.hit.ball.n) && game.mode !== 'practice';
   ol(() => { g.beginPath(); g.arc(gx, gy, R, 0, Math.PI * 2); }, bad ? 'rgba(255,90,80,1)' : 'rgba(255,255,255,.95)', 2.2);
   g.lineWidth = 2.2 * px; g.strokeStyle = bad ? 'rgba(255,90,80,1)' : 'rgba(255,255,255,.95)';
   if (bad) { const q = R * .5; g.beginPath(); g.moveTo(gx - q, gy - q); g.lineTo(gx + q, gy + q); g.moveTo(gx + q, gy - q); g.lineTo(gx - q, gy + q); g.stroke(); return; }
-  const len = mode === 2 ? 95 : 55;
+  const len = mode === 2 ? 128 : 70;
   if (r.hit.type === 'ball') {
     const b = r.hit.ball; let nx = b.x - gx, ny = b.y - gy; const l = Math.hypot(nx, ny); nx /= l; ny /= l;
     const cs = Math.max(0, nx * aim.dx + ny * aim.dy);
@@ -1697,6 +1960,7 @@ function updateHud() {
     const what = S.isBreak ? 'break' : S.bih ? 'ball in hand' : needsEight(S, game.B, S.turn) ? 'call the 8' : S.groups[S.turn] ? S.groups[S.turn] : 'open table';
     t = p.type === 'ai' ? `${p.name} is thinking…` : `${who} · ${what}`;
   }
+  if (game.cardMode) t = 'Click a pocket for the Spider Web · Esc to cancel';
   $('status').textContent = t;
 }
 function updateTimer() {
@@ -1737,6 +2001,11 @@ cv.addEventListener('pointerdown', e => {
   initAudio(); if (snd.ctx && snd.ctx.state === 'suspended') snd.ctx.resume();
   if (!isLocalTurn()) return;
   const w = toWorld(e.clientX, e.clientY), c = game.B[0], S = game.S;
+  if (game.cardMode) {
+    const k = TABLE.pockets.findIndex(p => { const h = holeOf(p); return Math.hypot(w.x - h.x, w.y - h.y) < h.r + 50; });
+    if (k >= 0 && !S.webs.some(q => q.k === k)) { applyCard(S.turn, game.cardMode.id, k); game.cardMode = null; updateHud(); }
+    return;
+  }
   cv.setPointerCapture(e.pointerId);
   if (S.bih && Math.hypot(w.x - c.x, w.y - c.y) < R * 2.6) { game.drag = 'place'; game.placeOk = true; return; }
   if (needsEight(S, game.B, S.turn) && !S.isBreak) {
@@ -1760,7 +2029,7 @@ cv.addEventListener('pointermove', e => {
     const s0 = toScreen(c.x, c.y), s1 = toScreen(c.x + game.aim.dx * 100, c.y + game.aim.dy * 100);
     let ax = s1.x - s0.x, ay = s1.y - s0.y; const al = Math.hypot(ax, ay); ax /= al; ay /= al;
     const pull = -((e.clientX - game.pullStart.x) * ax + (e.clientY - game.pullStart.y) * ay);
-    game.power = Math.max(0, Math.min(1, pull * cfg.sens / Math.min(400, view.H * .58))); updatePower(); return;
+    game.power = Math.max(0, Math.min(1, pull * cfg.sens / Math.min(328, view.H * .504))); updatePower(); return;
   }
   if (game.drag === 'aimtouch') {
     const T = game.touch; T.moved = Math.max(T.moved, Math.hypot(e.clientX - T.x0, e.clientY - T.y0));
@@ -1795,6 +2064,13 @@ function nudgeAim(a) { const ca = Math.cos(a), sa = Math.sin(a), d = game.aim; g
 cv.addEventListener('wheel', e => { if (!isLocalTurn()) return; e.preventDefault(); nudgeAim(Math.sign(e.deltaY) * (e.shiftKey ? .0006 : .0025)); }, { passive: false });
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
+  if (handUI.view) {
+    if (e.key === 'q' || e.key === 'Q') flipCard();
+    else if (e.key === 'e' || e.key === 'E') useViewedCard();
+    else if (e.key === 'Escape') closeCard();
+    return;
+  }
+  if (game.cardMode && e.key === 'Escape') { game.cardMode = null; updateHud(); return; }
   if (e.key === 'Escape') { if (game.drag === 'pull') { game.drag = null; game.power = 0; updatePower(); } else if (game.mode && game.phase !== 'over') togglePause(); }
   if (!isLocalTurn()) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nudgeAim(-(e.shiftKey ? .0006 : .003));
@@ -1855,7 +2131,7 @@ $('bAgain').addEventListener('click', () => {
 function quitToMenu() {
   if (game.mode === 'online') { NET.send({ t: 'bye' }); NET.close(); }
   game.mode = null; game.phase = 'menu'; game.B = rackBalls(Math.random); game.S = newRules(0);
-  $('hud').classList.add('hidden'); $('bMenu').classList.add('hidden'); $('spin').classList.add('hidden'); $('spinBtn').classList.add('hidden'); $('status').classList.add('hidden'); $('sensBox').classList.add('hidden'); game.tray = []; $('power').classList.add('hidden'); $('emotes').classList.add('hidden');
+  $('hud').classList.add('hidden'); $('bMenu').classList.add('hidden'); $('spin').classList.add('hidden'); $('spinBtn').classList.add('hidden'); $('status').classList.add('hidden'); $('sensBox').classList.add('hidden'); $('hand').classList.add('hidden'); closeCard(); game.cardMode = null; game.tray = []; $('power').classList.add('hidden'); $('emotes').classList.add('hidden');
   showMenu('sMain');
 }
 $('bSnd').addEventListener('click', () => { initAudio(); snd.on = !snd.on; cfg.on = snd.on; store.set('on', snd.on); applyVolumes(); sndIcon(); });
@@ -1879,6 +2155,11 @@ function placeSens() { const ok = game.mode && view.freeRight >= 250; $('sensBox
 function syncSens() { for (const id of ['sens', 'sens2']) $(id).value = cfg.sens; $('sensV').textContent = cfg.sens.toFixed(1) + 'x'; }
 for (const id of ['sens', 'sens2']) $(id).addEventListener('input', e => { cfg.sens = +e.target.value; store.set('sens', cfg.sens); syncSens(); });
 syncSens();
+
+$('cardFlip').addEventListener('click', flipCard);
+$('cardUse').addEventListener('click', useViewedCard);
+$('cardClose').addEventListener('click', closeCard);
+$('cardView').addEventListener('pointerdown', e => { if (e.target === $('cardView')) closeCard(); });
 
 /* ---------- online ---------- */
 function saveName() { const n = $('name').value.trim().slice(0, 14); cfg.name = n; store.set('name', n); return n || 'Player'; }
@@ -1930,7 +2211,8 @@ function onNet(m) {
   } else if (m.t === 'state') {
     if (NET.host) return;
     if (game.phase === 'roll') game.pending = m; else applyState(m);
-  } else if (m.t === 'emote') bubble(String(m.e).slice(0, 20), 1 - game.me);
+  } else if (m.t === 'card') { if (typeof m.p === 'number' && CARDS[m.id]) applyCard(m.p, m.id, m.arg, true); }
+  else if (m.t === 'emote') bubble(String(m.e).slice(0, 20), 1 - game.me);
   else if (m.t === 'again') { game.theyAgain = true; $('endNote').textContent = 'Your opponent wants a rematch!'; if (game.wantAgain) rematch(); }
   else if (m.t === 'bye') opponentLeft();
 }
@@ -1957,7 +2239,7 @@ layout(); sndIcon();
 game.B = rackBalls(Math.random); game.S = newRules(0);
 showMenu('sMain');
 requestAnimationFrame(frame);
-window.__G = game; window.ballIcon = ballIcon; window.__dbg = { shoot, shotFromPower };
+window.__G = game; window.ballIcon = ballIcon; window.__dbg = { shoot, shotFromPower }; window.__dbg2 = { toScreen }; window.__card = k => applyCard(game.S.turn, 'web', k);
 
 }
 </script>
