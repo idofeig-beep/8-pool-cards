@@ -171,8 +171,8 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
   <div class="plaque" id="plaque">
     <div class="scr" id="sMain">
       <div class="logo2"><div class="ball8"><i>8</i></div><div class="wordmark"><b>POOL</b><b>CARDS</b></div></div>
-      <button class="big b" data-go="sOffline">Play 8 Pool<br>Offline</button>
-      <button class="big r" data-go="sOnline">Play 8 Pool<br>Online</button>
+      <button class="big b" data-go="sOnline">Play 8 Pool<br>Online</button>
+      <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
     </div>
     <div class="scr hidden" id="sOffline">
@@ -1080,7 +1080,7 @@ function drawMenuBg() {
   wg.addColorStop(0, '#fff0b8'); wg.addColorStop(.22, '#ffc35a'); wg.addColorStop(.5, '#f28a24'); wg.addColorStop(.8, '#c4520e'); wg.addColorStop(1, '#7c2c05');
   g.fillStyle = wg; g.fillRect(0, 0, W, H);
   g.save(); g.translate(W * .5, H * .12);
-  for (let i = 0; i < 18; i++) { g.rotate(Math.PI * 2 / 18); g.beginPath(); g.moveTo(0, 0); g.lineTo(-W * .08, H * 1.5); g.lineTo(W * .08, H * 1.5); g.closePath(); g.fillStyle = 'rgba(255,240,200,.05)'; g.fill(); }
+  for (let i = 0; i < 36; i++) { g.rotate(Math.PI * 2 / 36); g.beginPath(); g.moveTo(0, 0); g.lineTo(-W * .05, H * 1.6); g.lineTo(W * .05, H * 1.6); g.closePath(); g.fillStyle = i % 2 ? 'rgba(255,245,200,.13)' : 'rgba(200,70,0,.06)'; g.fill(); }
   g.restore();
   // silhouettes of players with cues (smooth outlines through key points)
   const smooth = pts => { g.beginPath(); const n = pts.length; let p0 = pts[n - 1], p1 = pts[0]; g.moveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2); for (let i = 0; i < n; i++) { const a2 = pts[i], b2 = pts[(i + 1) % n]; g.quadraticCurveTo(a2[0], a2[1], (a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2); } g.closePath(); };
@@ -1091,6 +1091,8 @@ function drawMenuBg() {
     const col = '#6a1e03'; g.fillStyle = col; g.strokeStyle = col;
     // head + hair
     g.beginPath(); g.ellipse(0, -.925, .058, .072, 0, 0, Math.PI * 2); g.fill();
+    if (kind === 'w') { g.beginPath(); g.ellipse(-.05, -.9, .03, .09, .5, 0, Math.PI * 2); g.fill(); }
+    if (kind === 'c') { g.beginPath(); g.ellipse(0, -.97, .065, .035, 0, Math.PI, 0); g.fill(); g.fillRect(0, -.975, .11, .018); }
     // body (shirt, arms, legs) facing us, weight on one leg
     const body = kind === 'w'
       ? [[-.03, -.855], [-.11, -.83], [-.135, -.76], [-.15, -.6], [-.155, -.47], [-.13, -.45], [-.115, -.6], [-.1, -.66], [-.095, -.5], [-.13, -.33], [-.09, -.05], [-.1, 0], [-.04, 0], [-.03, -.05], [-.005, -.36], [.02, -.36], [.05, -.05], [.045, 0], [.11, 0], [.1, -.05], [.12, -.33], [.095, -.5], [.1, -.66], [.12, -.6], [.15, -.47], [.175, -.46], [.165, -.62], [.14, -.77], [.11, -.83], [.03, -.855]]
@@ -1103,11 +1105,11 @@ function drawMenuBg() {
     g.restore();
   };
   const ph = H * .78;
-  person(W * .1, H * .8, ph * .95, false, 'm');
+  person(W * .1, H * .8, ph * .95, false, 'c');
   person(W * .3, H * .62, ph * .62, true, 'w');
   person(W * .88, H * .82, ph * 1.0, true, 'm');
-  person(W * .7, H * .6, ph * .55, false, 'm');
-  g = g0; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .3; g.filter = `blur(${1.2 * dpr}px)`; g.drawImage(layer, 0, 0); g.restore();
+  person(W * .7, H * .6, ph * .55, false, 'c');
+  g = g0; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .42; g.filter = `blur(${.5 * dpr}px)`; g.drawImage(layer, 0, 0); g.restore();
   // table close-up in perspective
   const y0 = H * .42, y1 = H * .50, rT = H * .055, cT = H * .03;
   const railP = [[-20, y0], [W + 20, y1], [W + 20, y1 + rT], [-20, y0 + rT]];
@@ -1128,7 +1130,7 @@ function drawMenuBg() {
     const top = yAt(px) + rT * .15, bot = yAt(px) + rT + cT * 1.05, cy = (top + bot) / 2, ry = (bot - top) / 2 + rT * .12;
     // dark lining and the hole, as a cut through rail and cushion
     g.save();
-    g.beginPath(); g.ellipse(px, cy, pw * 1.08, ry * 1.05, .06, 0, Math.PI * 2); g.fillStyle = '#3a0c07'; g.fill();
+    { const lg = g.createLinearGradient(px - pw, 0, px + pw, 0); lg.addColorStop(0, '#6d6077'); lg.addColorStop(.4, '#b9aac6'); lg.addColorStop(1, '#5e5268'); g.beginPath(); g.ellipse(px, cy, pw * 1.12, ry * 1.08, .06, 0, Math.PI * 2); g.fillStyle = lg; g.fill(); }
     const hg = g.createRadialGradient(px, cy + ry * .3, 2, px, cy, pw);
     hg.addColorStop(0, '#000'); hg.addColorStop(.7, '#050101'); hg.addColorStop(1, '#1e0503');
     g.beginPath(); g.ellipse(px, cy + ry * .08, pw * .92, ry * .86, .06, 0, Math.PI * 2); g.fillStyle = hg; g.fill();
@@ -1462,10 +1464,25 @@ function runAI(dt) {
 /* ---------- main loop ---------- */
 let lastTs = 0;
 function frame(ts) {
-  const dt = Math.min(.05, (ts - lastTs) / 1000 || 0); lastTs = ts; game.t += dt;
+  const dt = Math.min(.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
+  update(dt);
+  render();
+  lastWall = performance.now();
+  requestAnimationFrame(frame);
+}
+// browsers pause animation frames in background tabs; keep the game (and online turns) running anyway
+let lastWall = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  if (document.hidden && game.mode) { update(Math.min(3, (now - lastWall) / 1000)); }
+  if (document.hidden) lastWall = now;
+}, 250);
+function update(dt) {
+  game.t += dt;
   if (game.phase === 'roll') {
     let budget = dt * (game.speed || 1);
-    while (budget > 0 && moving(game.B)) { const d = nextDt(game.B); stepWorld(game.B, d, game.ev, physSound); budget -= d; }
+    const sfx = document.hidden ? null : physSound;
+    while (budget > 0 && moving(game.B)) { const d = nextDt(game.B); stepWorld(game.B, d, game.ev, sfx); budget -= d; }
     if (!moving(game.B)) onShotEnd();
   }
   for (const b of game.B) {
@@ -1486,8 +1503,6 @@ function frame(ts) {
     updateTimer();
   }
   if (game.mode === 'online' && isLocalTurn()) sendAim();
-  render();
-  requestAnimationFrame(frame);
 }
 
 /* ---------- rendering ---------- */
