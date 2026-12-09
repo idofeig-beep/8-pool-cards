@@ -266,7 +266,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big o" data-go="sSkins" id="bSkins">Skins</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 27</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 28</div>
     </div>
     <div class="scr hidden" id="sSkins">
       <div class="skinTop"><button class="btn skinBack" data-go="sMain" aria-label="Back">&#8249;</button><h2>Cues</h2><span></span></div>
@@ -885,12 +885,12 @@ const THEMES = {
   blue: { name: 'Blue', cloth: CLOTHS.blue,
     rail: [[0, '#4a0805'], [.05, '#c03a24'], [.12, '#a92b19'], [.55, '#9a2415'], [.88, '#86190e'], [.95, '#5e0f08'], [1, '#2e0403']], base: '#5c0e08', grain: ['rgba(40,0,0,.10)', 'rgba(255,160,120,.06)'],
     plate: ['#f6f8fa', '#cfd5da', '#9aa3ab', '#e3e8ec', '#7d868e'], lining: ['#2a0705', '#4a120c', '#1a0403'], bg: ['#16283a', '#0c1824'], dia: '#f4efe4' },
-  green: { name: 'Classic Green', cloth: ['#5fcf86', '#25914f', '#0d5229', '#2f9c58', '#7ddf9e'],
-    rail: [[0, '#1c0e04'], [.05, '#93623a'], [.12, '#744a26'], [.55, '#653e1e'], [.88, '#523217'], [.95, '#36210d'], [1, '#170c03']], base: '#3a2310', grain: ['rgba(25,12,0,.14)', 'rgba(255,215,160,.06)'],
-    plate: ['#fff4cf', '#e6c870', '#a9872f', '#f4dd92', '#7b611e'], lining: ['#1d1409', '#3a2a14', '#0f0a04'], bg: ['#17271b', '#0b150e'], dia: '#f6e7bd' },
-  night: { name: 'Red Night', cloth: ['#3a3c43', '#1b1c20', '#09090b', '#a6121c', '#e0353f'],
-    rail: [[0, '#000000'], [.05, '#5a5d64'], [.12, '#2a2b30'], [.55, '#1b1c20'], [.88, '#121316'], [.95, '#070708'], [1, '#000000']], base: '#050506', grain: ['rgba(0,0,0,.2)', 'rgba(255,60,60,.05)'],
-    plate: ['#d9dce0', '#7d8188', '#34373c', '#b3b7bd', '#1f2124'], lining: ['#3a0408', '#8a0f19', '#1a0204'], bg: ['#2a0a0f', '#0a0406'], dia: '#ff3b47', stripe: '#d01f2c' }
+  green: { name: 'Classic Green', cloth: ['#86eaa8', '#3dbb70', '#1d8048', '#3fb86c', '#9cf0b8'],
+    rail: [[0, '#2a1606'], [.05, '#b07a48'], [.12, '#8f5d32'], [.55, '#7d5029'], [.88, '#66401f'], [.95, '#442a12'], [1, '#1f1205']], base: '#4a2d14', grain: ['rgba(25,12,0,.14)', 'rgba(255,215,160,.06)'],
+    plate: ['#fff4cf', '#e6c870', '#a9872f', '#f4dd92', '#7b611e'], lining: ['#1d1409', '#3a2a14', '#0f0a04'], bg: ['#1c3a29', '#0f2117'], dia: '#f6e7bd' },
+  night: { name: 'Red Night', cloth: ['#6e717b', '#45484f', '#26282d', '#cf1f2b', '#ff5a63'],
+    rail: [[0, '#0b0b0d'], [.05, '#7d8088'], [.12, '#4a4c53'], [.55, '#393b41'], [.88, '#2c2e33'], [.95, '#1a1b1e'], [1, '#08080a']], base: '#141518', grain: ['rgba(0,0,0,.2)', 'rgba(255,60,60,.05)'],
+    plate: ['#eceef1', '#9da1a8', '#4f5258', '#cdd1d6', '#33363b'], lining: ['#3a0408', '#8a0f19', '#1a0204'], bg: ['#3a131a', '#1a080c'], dia: '#ff3b47', stripe: '#d01f2c' }
 };
 const MAPS = Object.keys(THEMES);
 function pickMap(avoid) { const pool = MAPS.filter(m => m !== avoid); return pool[(Math.random() * pool.length) | 0]; }
@@ -1814,11 +1814,17 @@ function camoArt() {
     <path d="M86 112 q14 -10 28 0" stroke-width="6"/><circle cx="100" cy="128" r="6" stroke-width="5"/>`);
 }
 function shortArt() {
-  return CH(`<rect x="22" y="70" width="62" height="44" rx="12" stroke-width="8"/><rect x="116" y="70" width="62" height="44" rx="12" stroke-width="8"/>
-    <path d="M36 92 h34 M130 92 h34" stroke-width="7"/>
-    <path d="M53 114 Q50 160 100 172 Q150 160 147 114" stroke-width="5"/>
-    <path d="M108 20 L86 56 L106 56 L90 92" stroke-width="8"/>
-    <circle cx="100" cy="140" r="14" stroke-width="5" stroke-dasharray="6 6"/>`);
+  // two defibrillator paddles (handle on top, flat plate below) tilted outward, cables down to the unit with a heartbeat screen
+  const paddle = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})">
+      <rect x="-30" y="8" width="60" height="18" rx="6" stroke-width="7"/>
+      <rect x="-9" y="-30" width="18" height="38" rx="7" stroke-width="7"/>
+      <path d="M-3 -18 h6" stroke-width="4"/></g>`;
+  return CH(`${paddle(56, 70, -24)}${paddle(144, 70, 24)}
+    <path d="M48 36 Q20 60 34 130 Q40 150 62 150" stroke-width="5"/>
+    <path d="M152 36 Q180 60 166 130 Q160 150 138 150" stroke-width="5"/>
+    <rect x="58" y="128" width="84" height="52" rx="9" stroke-width="7"/>
+    <path d="M66 156 h14 l6 -14 l8 26 l7 -20 l5 8 h22" stroke-width="5"/>
+    <path d="M104 88 l-10 16 h12 l-8 16" stroke-width="6"/>`);
 }
 function aimArt() {
   const r = sketchSeed(41);
