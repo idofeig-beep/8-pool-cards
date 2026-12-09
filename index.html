@@ -173,9 +173,8 @@ body.scary #hand{filter:grayscale(.5) brightness(.8)}
 <button id="condBtn" class="hidden" aria-label="Card conditions: how you get cards"><span>Cards<br>Conditions</span></button>
 <div id="condView" class="hidden"><div class="condBox" role="dialog" aria-labelledby="condTitle">
   <h2 id="condTitle">How do you get cards?</h2>
-  <div class="condRow" style="--tc:#e0249f"><i style="--ic:#ff7ad9">1</i><div><b>Starting card</b><p>Everyone starts the game with <em>1 random card</em>.</p></div></div>
-  <div class="condRow" style="--tc:#0a9fd6"><i style="--ic:#4dd2ff">2</i><div><b>Every third turn</b><p>At the <em>start of every 3rd turn</em> you get, you draw a card. You can use it right away.</p></div></div>
-  <div class="condRow" style="--tc:#22a815"><i style="--ic:#7dff6a">3</i><div><b>Comeback card</b><p>If your opponent pots <em>3 of their balls</em> in one turn, you get a card. Once per game.</p></div></div>
+  <div class="condRow" style="--tc:#0a9fd6"><i style="--ic:#4dd2ff">1</i><div><b>Every third turn</b><p>At the <em>start of every 3rd turn</em> you get, you draw a card. You can use it right away.</p></div></div>
+  <div class="condRow" style="--tc:#22a815"><i style="--ic:#7dff6a">2</i><div><b>Comeback card</b><p>If your opponent pots <em>3 of their balls</em> in one turn, you get a card. Once per game.</p></div></div>
   <div class="condChips"><span>Max 3 cards</span><span>1 card per turn</span><span>Not on the break</span></div>
   <button class="btn pri" id="condClose">Got it</button>
 </div></div>
@@ -268,7 +267,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big o" data-go="sSkins" id="bSkins">Skins</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 33</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 34</div>
     </div>
     <div class="scr hidden" id="sSkins">
       <div class="skinTop"><button class="btn skinBack" data-go="sMain" aria-label="Back">&#8249;</button><h2>Cues</h2><span></span></div>
@@ -347,7 +346,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
         <h3>Sinking the 8</h3>
         <p>Once your group is cleared, you shoot at the 8 and call a pocket. The called pocket glows; click another pocket to change it. Sink the 8 there to win. You lose if you sink the 8 before your group is cleared, sink it in a different pocket, or scratch while sinking it.</p>
         <h3>Cards</h3>
-        <p>You can hold up to 3 cards; they sit in the slots to the right of the ball tube. Hover to lift one, click it to look at it, press <kbd>Q</kbd> to flip it and read what it does, and <kbd>E</kbd> to use it. One card per turn, not on the break. Your opponent only sees how many cards you hold. <br><b>Getting cards:</b> everyone starts with 1 random card. At the start of every third turn you get, you draw a new card, so you can use it straight away. And the first time your opponent pots 3 of their balls in one turn, you get a comeback card (once per game).</p>
+        <p>You can hold up to 3 cards; they sit in the slots to the right of the ball tube. Hover to lift one, click it to look at it, press <kbd>Q</kbd> to flip it and read what it does, and <kbd>E</kbd> to use it. One card per turn, not on the break. Your opponent only sees how many cards you hold. <br><b>Getting cards:</b> nobody starts with a card. At the start of every third turn you get, you draw a new card, so you can use it straight away. And the first time your opponent pots 3 of their balls in one turn, you get a comeback card (once per game).</p>
         <p><b>Ghost Cue:</b> for this shot, the first ball you hit passes through all the other balls.</p>
         <p><b>Sabotage:</b> your opponent's next shot comes off several degrees wide.</p>
         <p><b>Camouflage:</b> until your opponent's turn ends, every ball looks the same grey.</p>
@@ -2125,8 +2124,7 @@ function giveCard(S, p, why) {
 }
 // each player starts with 1 random card
 function dealStartCards(S) {
-  S.hands = [[], []]; S.notes = [];
-  giveCard(S, 0, 'start'); giveCard(S, 1, 'start');
+  S.hands = [[], []]; S.notes = [];        // nobody starts with a card
 }
 // toast the cards this screen's player just got, then clear them
 function showCardNotes() {
