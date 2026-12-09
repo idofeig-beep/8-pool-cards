@@ -229,6 +229,21 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
 .big:before{content:'';position:absolute;inset:7px;border-radius:8px;border:2px solid rgba(255,255,255,.22);pointer-events:none}
 .big.b{background:linear-gradient(#2a9cff,#0f6fe0 48%,#0756b8 52%,#0a48a0);box-shadow:0 0 0 3px #062a5e,inset 0 2px 0 rgba(255,255,255,.4),0 6px 0 #041c40,0 10px 20px rgba(0,0,0,.35)}
 .big.r{background:linear-gradient(#ff3b30,#e00d0d 48%,#b80808 52%,#8e0606);box-shadow:0 0 0 3px #4a0303,inset 0 2px 0 rgba(255,255,255,.35),0 6px 0 #3a0202,0 10px 20px rgba(0,0,0,.35)}
+.big.o{background:linear-gradient(#ffb02e,#ff8a00 48%,#e06c00 52%,#c25500);box-shadow:0 0 0 3px #5a2500,inset 0 2px 0 rgba(255,255,255,.4),0 6px 0 #431b00,0 10px 20px rgba(0,0,0,.35)}
+.plaque:has(#sSkins:not(.hidden)){width:min(1000px,97vw);padding:18px 20px 16px}
+#sSkins{width:100%}
+.skinTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.skinTop h2{margin:0;font:clamp(30px,5vw,46px) 'Lilita One',sans-serif;color:#ffd21f;-webkit-text-stroke:.06em #5a3a00;paint-order:stroke fill;letter-spacing:1px}.skinTop span{width:56px}
+.skinBack{width:56px;height:52px;min-height:0;padding:0;font:40px/1 'Lilita One',sans-serif;border-radius:12px;background:linear-gradient(#ff4a3d,#c8150d);box-shadow:0 0 0 2px #4a0303,inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #3a0202;color:#fff}
+.skinList{max-height:min(70vh,640px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:2px 6px 6px}
+.skinRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:14px 18px;border-radius:14px;background:linear-gradient(#4a4b5c,#363746);box-shadow:inset 0 0 0 2px #5a5c70,inset 0 2px 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.35);text-align:left}
+.skinRow.on{background:linear-gradient(#55576c,#3f4152);box-shadow:inset 0 0 0 2px #8a8cff,0 6px 14px rgba(0,0,0,.35)}
+.skinHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.skinHead b{font:clamp(20px,3vw,30px) 'Lilita One',sans-serif;color:#fff;letter-spacing:.5px}.skinHead i{font:normal clamp(14px,2vw,20px) 'Lilita One',sans-serif;color:#ffd21f}
+.skinHead small{flex-basis:100%;font:600 13px 'Barlow Semi Condensed',sans-serif;color:#b9bccb}
+.skinRow canvas{display:block;width:100%;height:auto;margin-top:6px}
+.skinUse{min-width:150px;min-height:62px;font:clamp(22px,3.2vw,34px) 'Lilita One',sans-serif;border-radius:14px;color:#fff;background:linear-gradient(#2a9cff,#0f6fe0 48%,#0756b8 52%,#0a48a0);box-shadow:0 0 0 2px #062a5e,inset 0 2px 0 rgba(255,255,255,.4),0 5px 0 #041c40}
+.skinUse.using{background:linear-gradient(#6a6c88,#55576f);box-shadow:inset 0 0 0 2px #7d7fa0;color:#e8e8f4;cursor:default}
+@media(max-width:620px){.skinRow{grid-template-columns:1fr}.skinUse{width:100%;min-height:48px}}
+@media(max-height:520px){.skinList{max-height:62vh}.skinTop h2{font-size:26px}.skinUse{min-height:46px}}
 .big.g{background:linear-gradient(#7ef03a,#3fcf12 48%,#2aa80a 52%,#1f8a06);box-shadow:0 0 0 3px #0f4a02,inset 0 2px 0 rgba(255,255,255,.4),0 6px 0 #0a3501,0 10px 20px rgba(0,0,0,.35)}
 .big small{display:block;font:600 15px 'Barlow Semi Condensed',sans-serif;opacity:.85;margin-top:4px;text-shadow:none}
 #bGear{position:fixed;left:14px;top:13px;width:54px;height:54px;z-index:11;display:grid;place-items:center}
@@ -248,9 +263,14 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
     <div class="scr" id="sMain">
       <div class="logo2"><div class="ball8"><i>8</i></div><div class="wordmark"><b>POOL</b><b>CARDS</b></div></div>
       <button class="big b" data-go="sOnline">Play 8 Pool<br>Online</button>
+      <button class="big o" data-go="sSkins" id="bSkins">Skins</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 26</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 27</div>
+    </div>
+    <div class="scr hidden" id="sSkins">
+      <div class="skinTop"><button class="btn skinBack" data-go="sMain" aria-label="Back">&#8249;</button><h2>Cues</h2><span></span></div>
+      <div class="skinList" id="skinList"></div>
     </div>
     <div class="scr hidden" id="sOffline">
       <h2>Play Offline</h2>
@@ -327,11 +347,11 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
         <h3>Cards</h3>
         <p>You can hold up to 3 cards; they sit in the slots to the right of the ball tube. Hover to lift one, click it to look at it, press <kbd>Q</kbd> to flip it and read what it does, and <kbd>E</kbd> to use it. One card per turn, not on the break. Your opponent only sees how many cards you hold. <br><b>Getting cards:</b> everyone starts with 1 random card. At the start of every second turn you get, you draw a new card, so you can use it straight away. And if your opponent pots 3 of their balls in one turn, you get a comeback card.</p>
         <p><b>Net Blocker:</b> pick a pocket. For 3 turns a net covers it, and any ball that would drop in bounces back out.</p>
-        <p><b>Ghost Stick:</b> for this shot, the first ball you hit passes through all the other balls.</p>
+        <p><b>Ghost Cue:</b> for this shot, the first ball you hit passes through all the other balls.</p>
         <p><b>Sabotage:</b> your opponent's next shot comes off several degrees wide.</p>
         <p><b>Camouflage:</b> until your opponent's turn ends, every ball looks the same grey.</p>
         <p><b>Short Turn:</b> on your opponent's next turn, the turn comes back to you after they pot 1 ball.</p>
-        <p><b>Cursor:</b> throw your stick away, pick up any one ball with the hand cursor and drop it anywhere.</p>
+        <p><b>Cursor:</b> throw your cue away, pick up any one ball with the hand cursor and drop it anywhere.</p>
         <p><b>Aim Bot:</b> for the rest of your turn your aim line is green and follows the shot all the way.</p>
         <h3>Controls (PC)</h3>
         <ul>
@@ -874,6 +894,67 @@ const THEMES = {
 };
 const MAPS = Object.keys(THEMES);
 function pickMap(avoid) { const pool = MAPS.filter(m => m !== avoid); return pool[(Math.random() * pool.length) | 0]; }
+// cue skins (all cues play the same; only the look changes)
+const SKINS = {
+  standard: { name: 'Classic', tag: 'Standard', desc: 'Maple shaft, mahogany and black.' },
+  ember: { name: 'Ember', tag: 'Fire', desc: 'Black butt licked by orange flames, copper rings.' },
+  glacier: { name: 'Glacier', tag: 'Ice', desc: 'Pearl white and ice blue, with frost diamonds.' },
+  jade: { name: 'Jade Royal', tag: 'Royal', desc: 'Deep green jade with gold inlays.' }
+};
+function drawSkinBody(g, part, lin, w, L, id) {
+  const ring = (a, b, col) => part(a, b, col === 'gold' ? lin('#fff1b0', '#d4a53a', '#6e4d0c') : col === 'copper' ? lin('#ffd2a6', '#c8763c', '#5e2a0c') : lin('#bfc6cc', '#7d858c', '#2e3337'));
+  const point = (tip, base, fill, inner) => { g.fillStyle = fill; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(base, sd * w(base) * (inner ?? .15)); g.lineTo(tip, sd * w(tip) * .05); g.lineTo(base, sd * w(base) * .85); g.closePath(); g.fill(); } };
+  const dia = (x, s, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x - s, 0); g.lineTo(x, -w(x) * .62); g.lineTo(x + s, 0); g.lineTo(x, w(x) * .62); g.closePath(); g.fill(); };
+  if (id === 'ember') {
+    part(26, 900, lin('#f2d7b0', '#c99b66', '#7a5330'));
+    ring(900, 910, 'copper');
+    part(910, 1110, lin('#3a3a3a', '#141414', '#000000'));
+    // flames licking up the butt from the wrap
+    for (const [len, col] of [[200, lin('#ffd25a', '#ff7a1a', '#a31d05')], [150, lin('#fff3a0', '#ffb02e', '#d0400a')]]) {
+      g.fillStyle = col;
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(1110, sd * w(1110)); for (let k = 0; k <= 4; k++) { const x = 1110 - len * (k % 2 ? .55 : 1) * (1 - k * .08); g.lineTo(x - k * 14, sd * w(x) * (.9 - k * .18)); } g.lineTo(1110, 0); g.closePath(); g.fill(); }
+    }
+    ring(1110, 1118, 'copper');
+    part(1118, 1330, lin('#ff6a3d', '#c0230f', '#4a0804'));
+    for (let x = 1150; x < 1320; x += 34) part(x, x + 5, lin('#3a3a3a', '#111', '#000'));
+    ring(1330, 1338, 'copper');
+    part(1338, 1450, lin('#3a3a3a', '#141414', '#000000'));
+    ring(1450, L, 'copper');
+  } else if (id === 'glacier') {
+    part(26, 900, lin('#ffffff', '#e8f0f4', '#a3b4be'));
+    ring(900, 910, 'silver');
+    part(910, 1110, lin('#effcff', '#8fd6f0', '#2f7fa6'));
+    for (let x = 950; x < 1100; x += 46) dia(x, 12, lin('#ffffff', '#e8faff', '#b8dcea'));
+    ring(1110, 1118, 'silver');
+    part(1118, 1330, lin('#ffffff', '#dde8ee', '#86979f'));
+    g.strokeStyle = 'rgba(80,170,215,.7)'; g.lineWidth = 2; g.beginPath(); for (let x = 1120; x < 1330; x += 3) { const y = Math.sin(x / 18) * w(x) * .55; x === 1120 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+    ring(1330, 1338, 'silver');
+    part(1338, 1450, lin('#6c90c4', '#22406e', '#0b1a33'));
+    ring(1450, L, 'silver');
+  } else if (id === 'jade') {
+    part(26, 900, lin('#fff1d2', '#e8c690', '#a37845'));
+    ring(900, 910, 'gold');
+    part(910, 1110, lin('#8ff0b8', '#1f8a55', '#053a1e'));
+    point(1110, 1110, lin('#fff1b0', '#d4a53a', '#6e4d0c'));
+    point(940, 1110, lin('#fff1b0', '#d4a53a', '#6e4d0c'), .2);
+    ring(1110, 1118, 'gold');
+    part(1118, 1330, lin('#3a3a3a', '#141414', '#000'));
+    for (let x = 1135; x < 1320; x += 38) { part(x, x + 4, lin('#fff1b0', '#d4a53a', '#6e4d0c')); dia(x + 19, 7, lin('#8ff0b8', '#1f8a55', '#053a1e')); }
+    ring(1330, 1338, 'gold');
+    part(1338, 1450, lin('#8ff0b8', '#1f8a55', '#053a1e'));
+    ring(1450, L, 'gold');
+  } else {
+    part(26, 900, lin('#fff1d2', '#e8c690', '#a37845'));
+    part(900, 910, lin('#bfc6cc', '#7d858c', '#2e3337'));
+    part(910, 1110, lin('#c27e4a', '#8a4b24', '#3d1a08'));
+    point(960, 1110, lin('#fff1d2', '#e8c690', '#a37845'));
+    part(1110, 1118, lin('#bfc6cc', '#7d858c', '#2e3337'));
+    part(1118, 1330, lin('#4a4a4a', '#202020', '#050505'));
+    part(1330, 1338, lin('#bfc6cc', '#7d858c', '#2e3337'));
+    part(1338, 1450, lin('#a8653a', '#6a3014', '#2a0d03'));
+    part(1450, L, lin('#555', '#2a2a2a', '#0a0a0a'));
+  }
+}
 const view = { W: 0, H: 0, dpr: 1, sc: 1, cx: 0, cy: 0, rot: false, table: null, tableKey: '', glyph: {}, shadow: null };
 
 function layout() {
@@ -1210,6 +1291,7 @@ function drawCue(g, cx, cy, dx, dy, pull, alpha, opt) {
   const tipD = R + 10 + pull;
   const live = typeof game !== 'undefined' && game.S && !opt;
   opt = opt || {};
+  const skin = opt.skin || (typeof game !== 'undefined' && game.S && game.players && game.players[game.S.turn] && game.players[game.S.turn].skin) || 'standard';
   if (live && game.S.sab === game.S.turn) opt.cut = 150;          // sawn-off stick
   if (live && game.S.aim === game.S.turn) opt.tip = 'neon';       // aim bot tip
   const gk = opt.glow != null ? opt.glow : ((typeof game !== 'undefined' && game.S && game.S.ghost && !game.ghostAnim && performance.now() > (FX.busyUntil || 0) - 300) ? 1 : 0);
@@ -1237,16 +1319,7 @@ function drawCue(g, cx, cy, dx, dy, pull, alpha, opt) {
     part(0, 7, lin('#7fc0f0', '#3c86cc', '#1a4576'));
     part(7, 26, lin('#ffffff', '#ecebe6', '#a9a59c'));
   }
-  part(26, 900, lin('#fff1d2', '#e8c690', '#a37845'));
-  part(900, 910, lin('#bfc6cc', '#7d858c', '#2e3337'));
-  part(910, 1110, lin('#c27e4a', '#8a4b24', '#3d1a08'));
-  g.fillStyle = lin('#fff1d2', '#e8c690', '#a37845');
-  for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(1110, sd * w(1110) * .15); g.lineTo(960, sd * w(960) * .05); g.lineTo(1110, sd * w(1110) * .85); g.closePath(); g.fill(); }
-  part(1110, 1118, lin('#bfc6cc', '#7d858c', '#2e3337'));
-  part(1118, 1330, lin('#4a4a4a', '#202020', '#050505'));
-  part(1330, 1338, lin('#bfc6cc', '#7d858c', '#2e3337'));
-  part(1338, 1450, lin('#a8653a', '#6a3014', '#2a0d03'));
-  part(1450, L, lin('#555', '#2a2a2a', '#0a0a0a'));
+  drawSkinBody(g, part, lin, w, L, skin);
   g.restore();
   if (opt.cut) {
     // the rough sawn end
@@ -1526,7 +1599,7 @@ const NET = {
       if (this.test) { this.code = code; return this.bcSetup('guest'); }
       let peer;
       try { peer = this.peer = new Peer(); } catch (e) { return this.noRTC('joinNote'); }
-      peer.on('open', () => { const c = peer.connect(this.PFX + code, { reliable: true }); this.attach(c); c.on('open', () => c.send({ t: 'hello', name: this.myName })); });
+      peer.on('open', () => { const c = peer.connect(this.PFX + code, { reliable: true }); this.attach(c); c.on('open', () => c.send({ t: 'hello', name: this.myName, skin: this.mySkin })); });
       peer.on('error', e => this.fail('joinNote', e.type === 'peer-unavailable' ? 'No room with that code. Check it and try again.' : e.type === 'browser-incompatible' ? 'This browser can\'t play online here.' : 'Connection problem (' + e.type + ').'));
       this.later(() => { if (!this.active && $('joinNote').textContent.includes('Connecting')) this.fail('joinNote', 'Still connecting… check the code, or ask your friend to make a new room.'); }, 9000);
     });
@@ -1556,7 +1629,7 @@ const NET = {
         pending.set(id, end);
         const to = setTimeout(() => end('slow'), 10000);
         try { c = finder.connect(id, { reliable: true }); } catch (e) { return end('slow'); }
-        c.on('open', () => { if (stop()) return end('slow'); note('Found a player, connecting…'); c.send({ t: 'qm?', name: this.myName, v: 1 }); });
+        c.on('open', () => { if (stop()) return end('slow'); note('Found a player, connecting…'); c.send({ t: 'qm?', name: this.myName, skin: this.mySkin, v: 1 }); });
         c.on('data', m => { if (!m) return; if (m.t === 'qm-ok') { end('ok'); becomeGuest(c); } else if (m.t === 'busy') end('busy'); });
       });
       const sweep = (from, to) => { const ps = []; for (let k = from; k < to; k++) if (k !== mySlot) ps.push(probe(k).then(r => [k, r])); return ps; };
@@ -1620,7 +1693,7 @@ const NET = {
   },
   attach(c, guestQuick) {
     this.conn = c;
-    const opened = () => { this.active = true; if (guestQuick) c.send({ t: 'hello', name: this.myName }); };
+    const opened = () => { this.active = true; if (guestQuick) c.send({ t: 'hello', name: this.myName, skin: this.mySkin }); };
     if (c.open) opened(); else c.on('open', opened);
     c.on('data', m => { if (m && typeof m === 'object') onNet(m); });
     c.on('close', () => { if (this.conn === c) { this.conn = null; this.active = false; opponentLeft(); } });
@@ -1640,7 +1713,7 @@ const NET = {
   bcSetup(role) {
     const bc = this.bc = new BroadcastChannel('cp-' + this.code);
     bc.onmessage = e => { const d = e.data; if ((d.from === 'h') === this.host) return; this.active = true; onNet(d.m); };
-    if (role === 'guest') this.send({ t: 'hello', name: this.myName });
+    if (role === 'guest') this.send({ t: 'hello', name: this.myName, skin: this.mySkin });
   }
 };
 
@@ -1653,13 +1726,13 @@ const CARDS = {
     art: () => webArt()
   },
   ghost: {
-    name: 'Ghost Stick', color: '#10b3d4',
+    name: 'Ghost Cue', color: '#10b3d4',
     desc: 'Your cue turns into a <em>ghost</em> for this shot. The ball you hit <em>passes through other balls</em>.',
     art: () => ghostArt()
   },
   sab: {
     name: 'Sabotage', color: '#e3263a',
-    desc: 'Saw the end off your opponent\'s stick. Their <em>next shot</em> goes <em>way off aim</em>.',
+    desc: 'Saw the end off your opponent\'s cue. Their <em>next shot</em> goes <em>way off aim</em>.',
     art: () => sabArt()
   },
   camo: {
@@ -1674,7 +1747,7 @@ const CARDS = {
   },
   cursor: {
     name: 'Cursor', color: '#dfe6ee',
-    desc: 'Throw your stick away. Grab <em>any one ball</em> with the hand cursor and <em>drop it anywhere</em>.',
+    desc: 'Throw your cue away. Grab <em>any one ball</em> with the hand cursor and <em>drop it anywhere</em>.',
     art: () => cursorArt()
   },
   aim: {
@@ -2184,7 +2257,7 @@ function aiMaybeUseCard() {
    and your opponent at the far (top) rail, so what they do happens in front of them, over there.
    Shows are drawn in near-side coordinates and turned 180° for the far side. */
 function sideOf(p) { return game.mode === 'local' || game.mode === 'practice' ? 1 : (p === game.me ? 1 : -1); }
-const SHOW_T = { sab: 3.3, camo: 1.9, short: 2.9, aim: 3.7, cursorThrow: 1.4, cursorBack: 1 };
+const SHOW_T = { sab: 3.3, camo: 1.9, short: 2.9, aim: 3.7, cursorThrow: .9, cursorBack: .9 };
 function startShow(kind, p) { game.show = { kind, p, s: sideOf(kind === 'sab' ? 1 - p : p), t0: performance.now(), last: 0, parts: [], f: {} }; }
 const lerp = (a, b, k) => a + (b - a) * k;
 const RAIL_Y = () => HW + CUSH_W + RAIL_W * .52;
@@ -2252,11 +2325,12 @@ function drawShow(g, c, aim) {
     const k = t < .5 ? ease(t / .5) : t < 2.7 ? 1 : 1 - ease((t - 2.7) / .6);
     const tipX = 640, y = lerp(ry + 700, ry, k);
     const cutT = 2.05, cutDone = t > cutT;
-    drawCue(g, tipX + R + 10, y, 1, 0, 0, 1, cutDone ? { cut: 150 } : {});
+    const vs = (game.players[1 - A.p] || {}).skin;
+    drawCue(g, tipX + R + 10, y, 1, 0, 0, 1, cutDone ? { cut: 150, skin: vs } : { skin: vs });
     if (cutDone) {                                         // the cut-off end drops away
       const u = Math.min(1, (t - cutT) / .6);
       g.save(); g.globalAlpha = 1 - u; g.translate(tipX + 40 + u * 160, y + u * u * 260); g.rotate(u * 1.6);
-      drawCue(g, R + 10 - 75, 0, 1, 0, 0, 1, { piece: 150 }); g.restore();
+      drawCue(g, R + 10 - 75, 0, 1, 0, 0, 1, { piece: 150, skin: vs }); g.restore();
     }
     if (t > .45 && t < cutT + .35) {
       const s = Math.min(1, (t - .45) / .2, (cutT + .35 - t) / .25), stroke = Math.sin((t - .45) * 15) * 85;
@@ -2333,29 +2407,17 @@ function drawShow(g, c, aim) {
     }
     drawParts(g, A, dt, 0);
   } else if (A.kind === 'cursorThrow' || A.kind === 'cursorBack') {
-    // the stick is flung up toward the light (it grows as it rises toward you, spinning, and fades into a golden glow),
-    // and later drops back down into your hands
+    // no fuss: your hand just slides the cue away off the table to your right (into your pocket), and later back
     usesStick = A.p === game.S.turn;
-    const tipD = R + 16, f = A.s, back = A.kind === 'cursorBack';
-    const u = back ? 1 - ease(Math.min(1, t / .9)) : ease(Math.min(1, t / 1.15));
-    const ax = f * (c.x - aim.dx * tipD), ay = f * (c.y - aim.dy * tipD), ang0 = Math.atan2(aim.dy, aim.dx) + (f < 0 ? Math.PI : 0);
-    const mx = ax - Math.cos(ang0) * 700, my = ay - Math.sin(ang0) * 700;         // the middle of the stick
-    const sc = 1 + u * 2.2, rot = ang0 + u * (back ? -7 : 9), alpha = 1 - Math.max(0, u - .55) / .45;
-    // a beam of golden light from above
-    const beamA = back ? Math.min(1, (1 - t / 1) * 1.4) : Math.min(1, t / .5) * (1 - Math.max(0, t - 1.1) / .3);
-    if (beamA > 0) {
-      const bx = mx, by = my - 120 * u;
-      const bg2 = g.createRadialGradient(bx, by, 0, bx, by, 900); bg2.addColorStop(0, `rgba(255,236,170,${.55 * beamA})`); bg2.addColorStop(.4, `rgba(255,214,120,${.2 * beamA})`); bg2.addColorStop(1, 'rgba(255,200,90,0)');
-      g.fillStyle = bg2; g.beginPath(); g.arc(bx, by, 900, 0, Math.PI * 2); g.fill();
-      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + t * 1.5; g.strokeStyle = `rgba(255,240,200,${.25 * beamA})`; g.lineWidth = 40; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(a) * 1100, by + Math.sin(a) * 1100); g.stroke(); }
-    }
-    if (alpha > 0) {
-      g.save(); g.globalAlpha = alpha; g.translate(mx, my - 260 * u); g.scale(sc, sc);
-      drawCue(g, Math.cos(rot) * (700 + R + 10), Math.sin(rot) * (700 + R + 10), Math.cos(rot), Math.sin(rot), 0, 1, { lift: Math.min(1, u * 2) });
-      g.restore();
-    }
-    if (!A.f.w) { A.f.w = 1; play('gutter', .5, back ? .6 : .8); if (!back) play('web', .6, 1.8); }
-    if (back && t > .85 && !A.f.c) { A.f.c = 1; play('click', .5, .9); }
+    const tipD = R + 16, f = A.s, back = A.kind === 'cursorBack', dur = SHOW_T[A.kind] - .1;
+    const k = ease(Math.min(1, t / dur)), u = back ? 1 - k : k;
+    const aTip = { x: f * (c.x - aim.dx * tipD), y: f * (c.y - aim.dy * tipD) }, aAng = Math.atan2(aim.dy, aim.dx) + (f < 0 ? Math.PI : 0);
+    const oTip = { x: HL + 900, y: RAIL_Y() + 1300 }, oAng = Math.atan2(-.55, 1);            // off the bottom-right edge
+    let dA = oAng - aAng; while (dA > Math.PI) dA -= Math.PI * 2; while (dA < -Math.PI) dA += Math.PI * 2;
+    const ang = aAng + dA * u, tx = lerp(aTip.x, oTip.x, u), ty = lerp(aTip.y, oTip.y, u), dx = Math.cos(ang), dy = Math.sin(ang);
+    drawCue(g, tx + dx * (R + 10), ty + dy * (R + 10), dx, dy, 0, 1, { lift: Math.sin(u * Math.PI) * .6 });
+    drawHand(g, tx - dx * 1000, ty - dy * 1000, 1, false);
+    if (!A.f.w) { A.f.w = 1; play('gutter', .18, .7); }
   } else if (A.kind === 'aim') {
     // your stick goes to your rail, a hand twists the tip off like a bottle cap and screws on a neon one
     usesStick = A.p === game.S.turn;
@@ -2518,7 +2580,7 @@ const $ = id => document.getElementById(id);
 const GH_URL = 'https://idofeig-beep.github.io/8-pool-cards/';
 const TURN_T = 20;
 const store = { get(k, d) { try { const v = localStorage.getItem('cp_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('cp_' + k, JSON.stringify(v)); } catch (e) { } } };
-const cfg = { cloth: CLOTHS[store.get('cloth', 'blue')] ? store.get('cloth', 'blue') : 'blue', guide: 2 /* the aim line is always on */, vs: store.get('vs', 80), vm: store.get('vm', 30), on: store.get('on', true), name: store.get('name', ''), sens: store.get('sens', 1), cards: store.get('cards', true), bo3: store.get('bo3', false) };
+const cfg = { cloth: CLOTHS[store.get('cloth', 'blue')] ? store.get('cloth', 'blue') : 'blue', guide: 2 /* the aim line is always on */, vs: store.get('vs', 80), vm: store.get('vm', 30), on: store.get('on', true), name: store.get('name', ''), sens: store.get('sens', 1), cards: store.get('cards', true), bo3: store.get('bo3', false), skin: SKINS[store.get('skin', 'standard')] ? store.get('skin', 'standard') : 'standard' };
 snd.vs = cfg.vs / 100; snd.vm = cfg.vm / 100; snd.on = cfg.on;
 
 const game = {
@@ -2539,9 +2601,9 @@ function startGame(mode, opts) {
   else if (!opts.nextGame || !game.match) game.match = { bo: cfg.bo3 && mode !== 'practice' ? 3 : 1, wins: [0, 0], game: 1 };
   FX.grainTo = 0; scaryN = 0; document.body.classList.remove('scary'); game.ghostAnim = null; game.show = null; FX.camoAt = 0; game.cursorMode = null; if (typeof cursorCss === 'function') cursorCss();
   const myName = cfg.name || 'You';
-  if (mode === 'ai') game.players = [{ name: myName === 'You' ? 'You' : myName, type: 'human' }, { name: ['Rookie', 'Hustler', 'Shark'][game.aiLevel], type: 'ai' }];
-  else if (mode === 'local') game.players = [{ name: 'Player 1', type: 'human' }, { name: 'Player 2', type: 'human' }];
-  else if (mode === 'practice') game.players = [{ name: myName, type: 'human' }, { name: myName, type: 'human' }];
+  if (mode === 'ai') game.players = [{ name: myName === 'You' ? 'You' : myName, type: 'human', skin: cfg.skin }, { name: ['Rookie', 'Hustler', 'Shark'][game.aiLevel], type: 'ai', skin: ['standard', 'ember', 'jade'][game.aiLevel] }];
+  else if (mode === 'local') game.players = [{ name: 'Player 1', type: 'human', skin: cfg.skin }, { name: 'Player 2', type: 'human', skin: cfg.skin }];
+  else if (mode === 'practice') game.players = [{ name: myName, type: 'human', skin: cfg.skin }, { name: myName, type: 'human', skin: cfg.skin }];
   else if (mode === 'online') game.players = opts.players;
   game.me = mode === 'online' ? (NET.host ? 0 : 1) : 0;
   if (opts.balls) { game.B = opts.balls.map(b => newBall(b.n, b.x, b.y)); for (const b of game.B) if (b.n) randomOrient(b, Math.random); }
@@ -3156,6 +3218,19 @@ $('cardClose').addEventListener('click', closeCard);
 $('cardView').addEventListener('pointerdown', e => { if (e.target === $('cardView')) closeCard(); });
 
 /* ---------- online ---------- */
+// skins screen: every cue plays the same, so each row is just its look and a Use button
+function renderSkins() {
+  const list = $('skinList');
+  list.innerHTML = Object.entries(SKINS).map(([id, k]) => `<div class="skinRow${cfg.skin === id ? ' on' : ''}">
+      <div><div class="skinHead"><b>${k.name}</b><i>${k.tag}</i><small>${k.desc}</small></div><canvas width="1200" height="90" data-skin="${id}"></canvas></div>
+      <button class="skinUse${cfg.skin === id ? ' using' : ''}" data-skin="${id}">${cfg.skin === id ? 'Using' : 'Use'}</button></div>`).join('');
+  list.querySelectorAll('canvas').forEach(cv2 => {
+    const g = cv2.getContext('2d'), k = cv2.width / 1560;
+    g.setTransform(k, 0, 0, k * 2.6, 0, cv2.height / 2 - 8); drawCue(g, 1520 + R + 10, 0, 1, 0, 0, 1, { skin: cv2.dataset.skin });   // drawn thicker so the design reads
+  });
+  list.querySelectorAll('.skinUse').forEach(b => b.onclick = () => { if (cfg.skin === b.dataset.skin) return; cfg.skin = b.dataset.skin; store.set('skin', cfg.skin); NET.mySkin = cfg.skin; play('ui', .4, 1.1); renderSkins(); });
+}
+$('bSkins').addEventListener('click', () => setTimeout(renderSkins, 0));
 function renderCardsSeg() {
   document.querySelectorAll('.cardsSeg button').forEach(b => { b.classList.toggle('on', (b.dataset.v === '1') === cfg.cards); b.onclick = () => { cfg.cards = b.dataset.v === '1'; store.set('cards', cfg.cards); play('ui', .3); renderCardsSeg(); }; });
   document.querySelectorAll('.matchSeg button').forEach(b => { b.classList.toggle('on', (b.dataset.v === '1') === cfg.bo3); b.onclick = () => { cfg.bo3 = b.dataset.v === '1'; store.set('bo3', cfg.bo3); play('ui', .3); renderCardsSeg(); }; });
@@ -3179,12 +3254,13 @@ function sendAim() {
 function onlineStart(names, match) {
   // host builds the rack and sends everything
   const B = rackBalls(Math.random), breaker = game.nextBreaker ?? (Math.random() < .5 ? 0 : 1);
-  const S = newRules(breaker), players = [{ name: names[0], type: 'human' }, { name: names[1], type: 'remote' }];
+  const sk = NET.skins || [cfg.skin, 'standard'];
+  const S = newRules(breaker), players = [{ name: names[0], type: 'human', skin: sk[0] }, { name: names[1], type: 'remote', skin: sk[1] }];
   S.noCards = !cfg.cards; if (S.noCards) S.hands = [[], []]; else dealStartCards(S);
   const balls = B.map(b => ({ n: b.n, x: b.x, y: b.y }));
   match = match || { bo: cfg.bo3 ? 3 : 1, wins: [0, 0], game: 1 };
   S.map = pickMap(match && match.game > 1 ? game.lastMap : null);
-  NET.send({ t: 'start', balls, S, names, match });
+  NET.send({ t: 'start', balls, S, names, match, skins: sk });
   startGame('online', { balls, S, players, match });
   toast(breaker === 0 ? 'You break' : `${names[1]} breaks`);
 }
@@ -3195,10 +3271,11 @@ function rematch() {
 function onNet(m) {
   if (m.t === 'hello' || m.t === 'qm?') {
     if (!NET.host || game.mode === 'online') return;
-    NET.names = [NET.myName, (m.name || 'Guest').slice(0, 14)]; play('found', .5); game.nextBreaker = null; onlineStart(NET.names);
+    NET.names = [NET.myName, (m.name || 'Guest').slice(0, 14)]; NET.skins = [cfg.skin, SKINS[m.skin] ? m.skin : 'standard']; play('found', .5); game.nextBreaker = null; onlineStart(NET.names);
   } else if (m.t === 'start') {
     NET.names = m.names; play('found', .5);
-    const players = [{ name: m.names[0], type: 'remote' }, { name: m.names[1], type: 'human' }];
+    const sk = m.skins || ['standard', cfg.skin];
+    const players = [{ name: m.names[0], type: 'remote', skin: SKINS[sk[0]] ? sk[0] : 'standard' }, { name: m.names[1], type: 'human', skin: cfg.skin }];
     startGame('online', { balls: m.balls, S: m.S, players, match: m.match || { bo: 1, wins: [0, 0], game: 1 } });
     toast(m.S.turn === 1 ? 'You break' : `${m.names[0]} breaks`);
   } else if (game.mode !== 'online') return;
@@ -3247,6 +3324,7 @@ requestAnimationFrame(frame);
 $('condBtn').onclick = () => { closeCard(); $('condView').classList.remove('hidden'); play('ui', .3, 1.2); };
 $('condClose').onclick = () => $('condView').classList.add('hidden');
 $('condView').addEventListener('pointerdown', e => { if (e.target.id === 'condView') $('condView').classList.add('hidden'); });
+NET.mySkin = cfg.skin;
 window.__G = game; window.ballIcon = ballIcon; window.__dbg = { shoot, shotFromPower }; window.__dbg2 = { toScreen, holes: () => TABLE.pockets.map(holeOf) }; window.__card = k => applyCard(game.S.turn, 'web', k);
 
 }
