@@ -267,7 +267,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big o" data-go="sSkins" id="bSkins">Skins</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 35</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 36</div>
     </div>
     <div class="scr hidden" id="sSkins">
       <div class="skinTop"><button class="btn skinBack" data-go="sMain" aria-label="Back">&#8249;</button><h2>Cues</h2><span></span></div>
@@ -887,10 +887,7 @@ const THEMES = {
     plate: ['#f6f8fa', '#cfd5da', '#9aa3ab', '#e3e8ec', '#7d868e'], lining: ['#2a0705', '#4a120c', '#1a0403'], bg: ['#16283a', '#0c1824'], dia: '#f4efe4' },
   green: { name: 'Classic Green', cloth: ['#86eaa8', '#3dbb70', '#1d8048', '#3fb86c', '#9cf0b8'],
     rail: [[0, '#2a1606'], [.05, '#b07a48'], [.12, '#8f5d32'], [.55, '#7d5029'], [.88, '#66401f'], [.95, '#442a12'], [1, '#1f1205']], base: '#4a2d14', grain: ['rgba(25,12,0,.14)', 'rgba(255,215,160,.06)'],
-    plate: ['#fff4cf', '#e6c870', '#a9872f', '#f4dd92', '#7b611e'], lining: ['#1d1409', '#3a2a14', '#0f0a04'], bg: ['#1c3a29', '#0f2117'], dia: '#f6e7bd' },
-  night: { name: 'Red Night', cloth: ['#6e717b', '#45484f', '#26282d', '#cf1f2b', '#ff5a63'],
-    rail: [[0, '#0b0b0d'], [.05, '#7d8088'], [.12, '#4a4c53'], [.55, '#393b41'], [.88, '#2c2e33'], [.95, '#1a1b1e'], [1, '#08080a']], base: '#141518', grain: ['rgba(0,0,0,.2)', 'rgba(255,60,60,.05)'],
-    plate: ['#eceef1', '#9da1a8', '#4f5258', '#cdd1d6', '#33363b'], lining: ['#3a0408', '#8a0f19', '#1a0204'], bg: ['#3a131a', '#1a080c'], dia: '#ff3b47', stripe: '#d01f2c' }
+    plate: ['#fff4cf', '#e6c870', '#a9872f', '#f4dd92', '#7b611e'], lining: ['#1d1409', '#3a2a14', '#0f0a04'], bg: ['#1c3a29', '#0f2117'], dia: '#f6e7bd' }
 };
 const MAPS = Object.keys(THEMES);
 function pickMap(avoid) { const pool = MAPS.filter(m => m !== avoid); return pool[(Math.random() * pool.length) | 0]; }
@@ -1438,14 +1435,13 @@ function drawMenuBg() {
   const cush = [[-20, y0 + rT], [W + 20, y1 + rT], [W + 20, y1 + rT + cT], [-20, y0 + rT + cT]];
   const LOOK = [
     { rail: ['#a8703f', '#6b4220', '#241204'], cush: ['#0c552b', '#2f9a58', '#74d99a'], felt: ['#5fd08a', '#24904e', '#0b4b25'] },     // classic green
-    { rail: ['#d45a36', '#9b2414', '#3c0704'], cush: ['#0d4f86', '#2a8fd6', '#6cc8f2'], felt: ['#46b6ee', '#1d86cf', '#0a4a86'] },     // blue
-    { rail: ['#5c5f66', '#1d1e22', '#030304'], cush: ['#4e050b', '#b3121e', '#f04b54'], felt: ['#3e4047', '#1c1d21', '#08080a'] }      // red night
+    { rail: ['#d45a36', '#9b2414', '#3c0704'], cush: ['#0d4f86', '#2a8fd6', '#6cc8f2'], felt: ['#46b6ee', '#1d86cf', '#0a4a86'] }      // blue
   ];
-  const yTop = y0 - 20, split = [[W * .14, W * .36], [W * .6, W * .82]];      // [x at the bottom, x at the top] for each dividing line
+  const yTop = y0 - 20, split = [[W * .38, W * .6]];      // [x at the bottom, x at the top] for each dividing line
   const xAt = (k, y) => { const [xb, xt] = split[k]; return xb + (xt - xb) * (H + 10 - y) / (H + 10 - yTop); };
   LOOK.forEach((L, i) => {
     g.save(); g.beginPath();
-    const lx = y => i === 0 ? -40 : xAt(i - 1, y), rx = y => i === 2 ? W + 40 : xAt(i, y);
+    const lx = y => i === 0 ? -40 : xAt(i - 1, y), rx = y => i === LOOK.length - 1 ? W + 40 : xAt(i, y);
     g.moveTo(lx(H + 10), H + 10); g.lineTo(lx(yTop), yTop); g.lineTo(rx(yTop), yTop); g.lineTo(rx(H + 10), H + 10); g.closePath(); g.clip();
     const rg = g.createLinearGradient(0, y0, 0, y0 + rT * 1.4); rg.addColorStop(0, L.rail[0]); rg.addColorStop(.35, L.rail[1]); rg.addColorStop(1, L.rail[2]);
     poly(railP, rg);
@@ -1459,7 +1455,7 @@ function drawMenuBg() {
   // the black dividing lines
   // each runs from the bottom up to the top edge of the rail, and stops there
   const kr = (y1 - y0) / (W + 40);
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < split.length; k++) {
     const [xb, xt] = split[k], u = (y0 + kr * (xb + 20) - H - 10) / ((yTop - H - 10) - kr * (xt - xb));
     const ex = xb + (xt - xb) * u, ey = H + 10 + (yTop - H - 10) * u;
     g.beginPath(); g.moveTo(xb, H + 10); g.lineTo(ex, ey); g.lineWidth = Math.max(5, Math.min(W, H) * .012); g.strokeStyle = '#050505'; g.lineCap = 'butt'; g.stroke();
