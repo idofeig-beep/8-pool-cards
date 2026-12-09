@@ -37,6 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .side.r .slots{flex-direction:row-reverse}
 .slot{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#16191d,#2b2f35);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
 .slot img{width:35px;height:35px}
+.gball{width:31px;height:31px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#f1f2f4 0,#b9bdc2 18%,#7b8087 70%,#3f4348 100%)}
 .av{position:relative;width:80px;height:80px;flex:none;border-radius:14px;padding:4px;background:#24282e;box-shadow:0 2px 6px rgba(0,0,0,.6);--k:360deg}
 .av.on{background:conic-gradient(var(--c,#46e04f) var(--k),#24282e 0)}
 .av span{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;font:normal 40px 'Lilita One',sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,40,90,.6);background:linear-gradient(#7fcfff,#2c8fe0 55%,#1d6dbb);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
@@ -249,7 +250,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big b" data-go="sOnline">Play 8 Pool<br>Online</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 23</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 25</div>
     </div>
     <div class="scr hidden" id="sOffline">
       <h2>Play Offline</h2>
@@ -296,7 +297,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
     </div>
     <div class="scr hidden" id="sSet">
       <h2>Settings</h2>
-      <div class="field"><label>Cloth</label><div class="seg" id="setCloth"></div></div>
+      <div class="field hidden"><label>Cloth</label><div class="seg" id="setCloth"></div></div>
       <div class="field"><label for="sens2">Mouse sensitivity</label><input type="range" id="sens2" min="0.2" max="2" step="0.1"></div>
       <div class="field"><label>Aim line</label><div class="seg" id="setGuide"><button data-v="2">Long</button><button data-v="1">Short</button><button data-v="0">Off</button></div></div>
       <div class="field"><label for="volS">Sound effects</label><input type="range" id="volS" min="0" max="100"></div>
@@ -325,7 +326,12 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
         <p>Once your group is cleared, you shoot at the 8 and call a pocket. The called pocket glows; click another pocket to change it. Sink the 8 there to win. You lose if you sink the 8 before your group is cleared, sink it in a different pocket, or scratch while sinking it.</p>
         <h3>Cards</h3>
         <p>You can hold up to 3 cards; they sit in the slots to the right of the ball tube. Hover to lift one, click it to look at it, press <kbd>Q</kbd> to flip it and read what it does, and <kbd>E</kbd> to use it. One card per turn, not on the break. Your opponent only sees how many cards you hold. <br><b>Getting cards:</b> everyone starts with 1 random card. At the start of every second turn you get, you draw a new card, so you can use it straight away. And if your opponent pots 3 of their balls in one turn, you get a comeback card.</p>
-        <p><b>Net Blocker:</b> pick a pocket. For 3 turns a net covers it, and any ball that would drop in bounces softly back out.</p>
+        <p><b>Net Blocker:</b> pick a pocket. For 3 turns a net covers it, and any ball that would drop in bounces back out.</p>
+        <p><b>Ghost Stick:</b> for this shot, the first ball you hit passes through all the other balls.</p>
+        <p><b>Sabotage:</b> your opponent's next shot comes off several degrees wide.</p>
+        <p><b>Camouflage:</b> until your opponent's turn ends, every ball looks the same grey.</p>
+        <p><b>Short Turn:</b> on your opponent's next turn, the turn comes back to you after they pot 1 ball.</p>
+        <p><b>Aim Bot:</b> for the rest of your turn your aim line is green and follows the shot all the way.</p>
         <h3>Controls (PC)</h3>
         <ul>
           <li><b>Aim:</b> move the mouse. The white line shows where the cue ball goes and where the ball you hit will roll.</li>
@@ -853,6 +859,20 @@ const TRAY_X = 112, TUBE_X0 = HL + 18, TUBE_Y0 = -HW - 18, TUBE_RAD = 70;
 // centre, mid, edge, cushion body, cushion nose
 const CLOTHS = { blue: ['#5cc4ef', '#2b8fd0', '#13609c', '#3aa2e2', '#7fd2f7', 'Blue'], green: ['#62cf86', '#2b9a57', '#14663a', '#36aa64', '#7fe0a0', 'Green'], red: ['#e66b75', '#b8323f', '#7c1b27', '#c43c4a', '#f08a94', 'Red'], grey: ['#aab4be', '#6c7884', '#434d58', '#7b8793', '#b9c3cc', 'Slate'] };
 
+// table themes: cloth [light, mid, dark, cushion, cushion highlight], rail wood stops, corner plates, pocket lining, backdrop
+const THEMES = {
+  blue: { name: 'Blue', cloth: CLOTHS.blue,
+    rail: [[0, '#4a0805'], [.05, '#c03a24'], [.12, '#a92b19'], [.55, '#9a2415'], [.88, '#86190e'], [.95, '#5e0f08'], [1, '#2e0403']], base: '#5c0e08', grain: ['rgba(40,0,0,.10)', 'rgba(255,160,120,.06)'],
+    plate: ['#f6f8fa', '#cfd5da', '#9aa3ab', '#e3e8ec', '#7d868e'], lining: ['#2a0705', '#4a120c', '#1a0403'], bg: ['#16283a', '#0c1824'], dia: '#f4efe4' },
+  green: { name: 'Classic Green', cloth: ['#5fcf86', '#25914f', '#0d5229', '#2f9c58', '#7ddf9e'],
+    rail: [[0, '#1c0e04'], [.05, '#93623a'], [.12, '#744a26'], [.55, '#653e1e'], [.88, '#523217'], [.95, '#36210d'], [1, '#170c03']], base: '#3a2310', grain: ['rgba(25,12,0,.14)', 'rgba(255,215,160,.06)'],
+    plate: ['#fff4cf', '#e6c870', '#a9872f', '#f4dd92', '#7b611e'], lining: ['#1d1409', '#3a2a14', '#0f0a04'], bg: ['#17271b', '#0b150e'], dia: '#f6e7bd' },
+  night: { name: 'Red Night', cloth: ['#3a3c43', '#1b1c20', '#09090b', '#a6121c', '#e0353f'],
+    rail: [[0, '#000000'], [.05, '#5a5d64'], [.12, '#2a2b30'], [.55, '#1b1c20'], [.88, '#121316'], [.95, '#070708'], [1, '#000000']], base: '#050506', grain: ['rgba(0,0,0,.2)', 'rgba(255,60,60,.05)'],
+    plate: ['#d9dce0', '#7d8188', '#34373c', '#b3b7bd', '#1f2124'], lining: ['#3a0408', '#8a0f19', '#1a0204'], bg: ['#2a0a0f', '#0a0406'], dia: '#ff3b47', stripe: '#d01f2c' }
+};
+const MAPS = Object.keys(THEMES);
+function pickMap(avoid) { const pool = MAPS.filter(m => m !== avoid); return pool[(Math.random() * pool.length) | 0]; }
 const view = { W: 0, H: 0, dpr: 1, sc: 1, cx: 0, cy: 0, rot: false, table: null, tableKey: '', glyph: {}, shadow: null };
 
 function layout() {
@@ -922,14 +942,15 @@ function noiseCanvas(n, f) { const c = document.createElement('canvas'); c.width
 function buildTable(cloth) {
   const key = view.W + 'x' + view.H + cloth + view.rot;
   if (view.tableKey === key) return; view.tableKey = key;
+  const TH = THEMES[cloth] || THEMES.blue;
   const cv = view.table || (view.table = document.createElement('canvas'));
   cv.width = Math.round(view.W * view.dpr); cv.height = Math.round(view.H * view.dpr);
   const g = cv.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);
-  const bg = g.createLinearGradient(0, 0, 0, cv.height); bg.addColorStop(0, '#16283a'); bg.addColorStop(1, '#0c1824');
+  const bg = g.createLinearGradient(0, 0, 0, cv.height); bg.addColorStop(0, TH.bg[0]); bg.addColorStop(1, TH.bg[1]);
   g.fillStyle = bg; g.fillRect(0, 0, cv.width, cv.height);
   worldTransform(g);
-  const C = CLOTHS[cloth] || CLOTHS.blue, px = 1 / (view.sc * view.dpr);
+  const C = TH.cloth, px = 1 / (view.sc * view.dpr);
   const OX = HL + CUSH_W + RAIL_W, OY = HW + CUSH_W + RAIL_W, IX = HL + CUSH_W, IY = HW + CUSH_W;
   // ball-return tube: runs out from under the top-right corner (drawn first, so the table sits on top of it)
   const tx = OX + TRAY_X;
@@ -943,10 +964,10 @@ function buildTable(cloth) {
   g.restore();
   // soft drop shadow under the whole table
   g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 40 * view.sc * view.dpr; g.shadowOffsetY = 10 * view.sc * view.dpr;
-  rr(g, -OX, -OY, OX * 2, OY * 2, 40); g.fillStyle = '#5c0e08'; g.fill(); g.restore();
+  rr(g, -OX, -OY, OX * 2, OY * 2, 40); g.fillStyle = TH.base; g.fill(); g.restore();
   // rails: flat lacquered mahogany with a bevel on each edge
   g.save(); rr(g, -OX, -OY, OX * 2, OY * 2, 40); g.clip();
-  const stops = [[0, '#4a0805'], [.05, '#c03a24'], [.12, '#a92b19'], [.55, '#9a2415'], [.88, '#86190e'], [.95, '#5e0f08'], [1, '#2e0403']];
+  const stops = TH.rail;
   const railBand = (x0, y0, x1, y1, rx, ry, rw, rh) => { const lg = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => lg.addColorStop(o, c)); g.fillStyle = lg; g.fillRect(rx, ry, rw, rh); };
   // draw each side as a trapezoid so the bevels meet at mitred corners
   const side = (pts, x0, y0, x1, y1) => { g.save(); g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) g.lineTo(...q); g.closePath(); g.clip(); railBand(x0, y0, x1, y1, -OX, -OY, OX * 2, OY * 2); g.restore(); };
@@ -958,7 +979,7 @@ function buildTable(cloth) {
   g.lineCap = 'round';
   for (let i = 0; i < 500; i++) {
     const sd = i % 4, t = .12 + rnd() * .76, len = 120 + rnd() * 520;
-    g.beginPath(); g.lineWidth = .6 + rnd(); g.strokeStyle = rnd() < .65 ? 'rgba(40,0,0,.10)' : 'rgba(255,160,120,.06)';
+    g.beginPath(); g.lineWidth = .6 + rnd(); g.strokeStyle = rnd() < .65 ? TH.grain[0] : TH.grain[1];
     if (sd < 2) { const y = (sd ? 1 : -1) * (IY + t * RAIL_W), x = -OX + rnd() * OX * 2; g.moveTo(x, y); g.quadraticCurveTo(x + len / 2, y + (rnd() - .5) * 5, x + len, y); }
     else { const x = (sd === 3 ? 1 : -1) * (IX + t * RAIL_W), y = -OY + rnd() * OY * 2; g.moveTo(x, y); g.quadraticCurveTo(x + (rnd() - .5) * 5, y + len / 2, x, y + len); }
     g.stroke();
@@ -977,7 +998,7 @@ function buildTable(cloth) {
     if (p.side) continue;
     const ho = holeOf(p), R2 = ho.r + 74;
     const cg = g.createRadialGradient(ho.x - Math.sign(ho.x) * 30, ho.y - Math.sign(ho.y) * 30, ho.r * .6, ho.x, ho.y, R2);
-    cg.addColorStop(0, '#f6f8fa'); cg.addColorStop(.45, '#cfd5da'); cg.addColorStop(.7, '#9aa3ab'); cg.addColorStop(.88, '#e3e8ec'); cg.addColorStop(1, '#7d868e');
+    [0, .45, .7, .88, 1].forEach((o, i) => cg.addColorStop(o, TH.plate[i]));
     g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10 * view.sc * view.dpr;
     g.beginPath(); g.arc(ho.x, ho.y, R2, 0, Math.PI * 2); g.fillStyle = cg; g.fill(); g.restore();
     g.beginPath(); g.arc(ho.x, ho.y, R2, 0, Math.PI * 2); g.lineWidth = 2.5; g.strokeStyle = 'rgba(25,28,32,.75)'; g.stroke();
@@ -1018,7 +1039,7 @@ function buildTable(cloth) {
   for (const p of TABLE.pockets) {
     const ho = holeOf(p), hr = ho.r, hx = ho.x, hy = ho.y;
     const lg = g.createRadialGradient(hx, hy, hr * .7, hx, hy, hr + 10);
-    lg.addColorStop(0, '#2a0705'); lg.addColorStop(.75, '#4a120c'); lg.addColorStop(1, '#1a0403');
+    lg.addColorStop(0, TH.lining[0]); lg.addColorStop(.75, TH.lining[1]); lg.addColorStop(1, TH.lining[2]);
     g.beginPath(); g.arc(hx, hy, hr + 10, 0, Math.PI * 2); g.fillStyle = lg; g.fill();
     const hg = g.createRadialGradient(hx, hy, 4, hx, hy, hr * .86);
     hg.addColorStop(0, '#000'); hg.addColorStop(.85, '#020202'); hg.addColorStop(1, '#120403');
@@ -1029,7 +1050,7 @@ function buildTable(cloth) {
   }
   // sights
   const ry = HW + CUSH_W + RAIL_W * .5, rx = HL + CUSH_W + RAIL_W * .5;
-  const dm = (x, y) => { g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fillStyle = '#f4efe4'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(40,0,0,.6)'; g.stroke(); };
+  const dm = (x, y) => { g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fillStyle = TH.dia; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(40,0,0,.6)'; g.stroke(); };
   for (let i = 1; i < 8; i++) { if (i === 4) continue; const x = -HL + i * HL / 4; dm(x, -ry); dm(x, ry); }
   for (let i = 1; i < 4; i++) { const y = -HW + i * HW / 2; dm(-rx, y); dm(rx, y); }
   g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(HEAD_X, -HW); g.lineTo(HEAD_X, HW); g.stroke();
@@ -1137,7 +1158,8 @@ function drawBalls(g, B, now, held) {
   g.globalAlpha = 1;
   for (const b of B) {
     let x = b.x, y = b.y, s = 1, a = 1, sinkT = -1, ho = null;
-    if (b.on && b.z > 0) s = 1 + b.z / 230;                   // flying: bigger as it gets closer to the camera
+    if (b.on && b.z > 0) s = 1 + b.z / 230;
+    if (b.on && typeof showJiggle === 'function') { const j = showJiggle(b); x += j[0]; y += j[1]; }                   // flying: bigger as it gets closer to the camera
     if (held) {                                              // sagging in the net, bobbing a little
       let k = 0, bd = 1e12; TABLE.pockets.forEach((p, i) => { const d = (p.x - b.x) ** 2 + (p.y - b.y) ** 2; if (d < bd) { bd = d; k = i; } });
       const h = holeOf(TABLE.pockets[k]), t = (now || 0) * 9;
@@ -1168,6 +1190,12 @@ function drawBalls(g, B, now, held) {
     } else {
       if (b.ghost) { g.globalAlpha = .42; g.save(); g.shadowColor = '#5ff3ff'; g.shadowBlur = 16 * view.sc * view.dpr; }
       g.drawImage(e.cv, x - w / 2, y - w / 2, w, w);
+      if (b.n && b.on && typeof camoOn === 'function' && camoOn()) {
+        // camouflaged: a plain grey ball, no colour and no number
+        const gg = g.createRadialGradient(x - w * .17, y - w * .2, w * .03, x, y, w / 2);
+        gg.addColorStop(0, '#f1f2f4'); gg.addColorStop(.18, '#b9bdc2'); gg.addColorStop(.7, '#7b8087'); gg.addColorStop(1, '#3f4348');
+        g.fillStyle = gg; g.beginPath(); g.arc(x, y, w / 2 * .99, 0, Math.PI * 2); g.fill();
+      }
       if (b.ghost) { g.restore(); g.globalAlpha = .7; g.strokeStyle = '#9ff8ff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, w / 2 * .98, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
     }
     if (held) { g.globalAlpha = .18; g.fillStyle = '#0a0614'; g.beginPath(); g.arc(x, y, w / 2 * .97, 0, Math.PI * 2); g.fill(); }
@@ -1179,7 +1207,11 @@ function drawBalls(g, B, now, held) {
 function drawCue(g, cx, cy, dx, dy, pull, alpha, opt) {
   const L = 1460, ang = Math.atan2(-dy, -dx);
   const tipD = R + 10 + pull;
-  const gk = opt ? opt.glow || 0 : (typeof game !== 'undefined' && game.S && game.S.ghost && !game.ghostAnim && performance.now() > (FX.busyUntil || 0) - 300 ? 1 : 0);
+  const live = typeof game !== 'undefined' && game.S && !opt;
+  opt = opt || {};
+  if (live && game.S.sab === game.S.turn) opt.cut = 150;          // sawn-off stick
+  if (live && game.S.aim === game.S.turn) opt.tip = 'neon';       // aim bot tip
+  const gk = opt.glow != null ? opt.glow : ((typeof game !== 'undefined' && game.S && game.S.ghost && !game.ghostAnim && performance.now() > (FX.busyUntil || 0) - 300) ? 1 : 0);
   if (gk > 0) {
     // ghost cue: faint, with a cyan glow along it
     g.save(); g.translate(cx - dx * tipD, cy - dy * tipD); g.rotate(ang);
@@ -1189,14 +1221,21 @@ function drawCue(g, cx, cy, dx, dy, pull, alpha, opt) {
   }
   g.save(); g.globalAlpha = alpha;
   // shadow
-  const lift = opt && opt.lift ? opt.lift : 0;
-  g.save(); g.translate(cx - dx * tipD + 9 + lift * 30, cy - dy * tipD + 13 + lift * 42); g.rotate(ang); g.filter = `blur(${3 * view.sc * view.dpr}px)`; g.fillStyle = 'rgba(0,8,20,.42)'; g.beginPath(); g.moveTo(0, -6); g.lineTo(L, -15); g.lineTo(L, 15); g.lineTo(0, 6); g.fill(); g.filter = 'none'; g.restore();
+  const lift = opt.lift || 0;
+  const clipLocal = () => { if (opt.cut) { g.beginPath(); g.rect(opt.cut, -40, L + 20, 80); g.clip(); } if (opt.piece) { g.beginPath(); g.rect(-10, -40, opt.piece + 10, 80); g.clip(); } };
+  g.save(); g.translate(cx - dx * tipD + 9 + lift * 30, cy - dy * tipD + 13 + lift * 42); g.rotate(ang); clipLocal(); g.filter = `blur(${3 * view.sc * view.dpr}px)`; g.fillStyle = 'rgba(0,8,20,.42)'; g.beginPath(); g.moveTo(0, -6); g.lineTo(L, -15); g.lineTo(L, 15); g.lineTo(0, 6); g.fill(); g.filter = 'none'; g.restore();
   g.translate(cx - dx * tipD, cy - dy * tipD); g.rotate(ang);
+  g.save(); clipLocal();
   const w = s => 4.6 + s / L * 7.4;
   const part = (a, b, fill) => { g.beginPath(); g.moveTo(a, -w(a)); g.lineTo(b, -w(b)); g.lineTo(b, w(b)); g.lineTo(a, w(a)); g.closePath(); g.fillStyle = fill; g.fill(); };
   const lin = (lite, mid, dark) => { const gr = g.createLinearGradient(0, -12, 0, 12); gr.addColorStop(0, dark); gr.addColorStop(.28, mid); gr.addColorStop(.42, lite); gr.addColorStop(.62, mid); gr.addColorStop(1, dark); return gr; };
-  part(0, 7, lin('#7fc0f0', '#3c86cc', '#1a4576'));
-  part(7, 26, lin('#ffffff', '#ecebe6', '#a9a59c'));
+  if (opt.tip === 'neon') {
+    g.save(); g.shadowColor = '#3dff7a'; g.shadowBlur = 16 * view.sc * view.dpr * (.8 + .2 * Math.sin(performance.now() / 120));
+    part(0, 26, lin('#d9ffe4', '#3dff7a', '#0f9a3c')); g.restore();
+  } else if (opt.tip !== 'none') {
+    part(0, 7, lin('#7fc0f0', '#3c86cc', '#1a4576'));
+    part(7, 26, lin('#ffffff', '#ecebe6', '#a9a59c'));
+  }
   part(26, 900, lin('#fff1d2', '#e8c690', '#a37845'));
   part(900, 910, lin('#bfc6cc', '#7d858c', '#2e3337'));
   part(910, 1110, lin('#c27e4a', '#8a4b24', '#3d1a08'));
@@ -1207,7 +1246,14 @@ function drawCue(g, cx, cy, dx, dy, pull, alpha, opt) {
   part(1330, 1338, lin('#bfc6cc', '#7d858c', '#2e3337'));
   part(1338, 1450, lin('#a8653a', '#6a3014', '#2a0d03'));
   part(1450, L, lin('#555', '#2a2a2a', '#0a0a0a'));
-  if (opt && opt.frost > 0) {
+  g.restore();
+  if (opt.cut) {
+    // the rough sawn end
+    const x = opt.cut, h = w(x) + 1.5; g.fillStyle = '#f3dcb0'; g.beginPath(); g.moveTo(x + 4, -h);
+    for (let k = 0; k <= 6; k++) g.lineTo(x + (k % 2 ? -3 : 3), -h + k * h / 3);
+    g.lineTo(x + 4, h); g.closePath(); g.fill(); g.strokeStyle = 'rgba(90,50,20,.7)'; g.lineWidth = 1.2; g.stroke();
+  }
+  if (opt.frost > 0) {
     // magic salt frost creeping from the butt toward the tip
     const f0 = L * (1 - opt.frost);
     g.save(); g.beginPath(); g.moveTo(f0, -w(f0)); g.lineTo(L, -w(L)); g.lineTo(L, w(L)); g.lineTo(f0, w(f0)); g.closePath(); g.clip();
@@ -1315,14 +1361,29 @@ function drawMenuBg() {
   const y0 = H * .42, y1 = H * .50, rT = H * .055, cT = H * .03;
   const railP = [[-20, y0], [W + 20, y1], [W + 20, y1 + rT], [-20, y0 + rT]];
   const poly = (pts, fill) => { g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath(); g.fillStyle = fill; g.fill(); };
-  const rg = g.createLinearGradient(0, y0, 0, y0 + rT * 1.4); rg.addColorStop(0, '#d45a36'); rg.addColorStop(.35, '#9b2414'); rg.addColorStop(1, '#3c0704');
-  poly(railP, rg);
   const cush = [[-20, y0 + rT], [W + 20, y1 + rT], [W + 20, y1 + rT + cT], [-20, y0 + rT + cT]];
-  const cg = g.createLinearGradient(0, y0 + rT, 0, y0 + rT + cT * 1.3); cg.addColorStop(0, '#0d4f86'); cg.addColorStop(.6, '#2a8fd6'); cg.addColorStop(1, '#6cc8f2');
-  poly(cush, cg);
-  const fg = g.createRadialGradient(W * .45, H * .72, 0, W * .45, H * .72, Math.max(W, H) * .75);
-  fg.addColorStop(0, '#46b6ee'); fg.addColorStop(.45, '#1d86cf'); fg.addColorStop(1, '#0a4a86');
-  poly([[-20, y0 + rT + cT], [W + 20, y1 + rT + cT], [W + 20, H + 10], [-20, H + 10]], fg);
+  const LOOK = [
+    { rail: ['#a8703f', '#6b4220', '#241204'], cush: ['#0c552b', '#2f9a58', '#74d99a'], felt: ['#5fd08a', '#24904e', '#0b4b25'] },     // classic green
+    { rail: ['#d45a36', '#9b2414', '#3c0704'], cush: ['#0d4f86', '#2a8fd6', '#6cc8f2'], felt: ['#46b6ee', '#1d86cf', '#0a4a86'] },     // blue
+    { rail: ['#5c5f66', '#1d1e22', '#030304'], cush: ['#4e050b', '#b3121e', '#f04b54'], felt: ['#3e4047', '#1c1d21', '#08080a'] }      // red night
+  ];
+  const yTop = y0 - 20, split = [[W * .14, W * .36], [W * .6, W * .82]];      // [x at the bottom, x at the top] for each dividing line
+  const xAt = (k, y) => { const [xb, xt] = split[k]; return xb + (xt - xb) * (H + 10 - y) / (H + 10 - yTop); };
+  LOOK.forEach((L, i) => {
+    g.save(); g.beginPath();
+    const lx = y => i === 0 ? -40 : xAt(i - 1, y), rx = y => i === 2 ? W + 40 : xAt(i, y);
+    g.moveTo(lx(H + 10), H + 10); g.lineTo(lx(yTop), yTop); g.lineTo(rx(yTop), yTop); g.lineTo(rx(H + 10), H + 10); g.closePath(); g.clip();
+    const rg = g.createLinearGradient(0, y0, 0, y0 + rT * 1.4); rg.addColorStop(0, L.rail[0]); rg.addColorStop(.35, L.rail[1]); rg.addColorStop(1, L.rail[2]);
+    poly(railP, rg);
+    const cg = g.createLinearGradient(0, y0 + rT, 0, y0 + rT + cT * 1.3); cg.addColorStop(0, L.cush[0]); cg.addColorStop(.6, L.cush[1]); cg.addColorStop(1, L.cush[2]);
+    poly(cush, cg);
+    const fg = g.createRadialGradient(W * .45, H * .72, 0, W * .45, H * .72, Math.max(W, H) * .75);
+    fg.addColorStop(0, L.felt[0]); fg.addColorStop(.45, L.felt[1]); fg.addColorStop(1, L.felt[2]);
+    poly([[-20, y0 + rT + cT], [W + 20, y1 + rT + cT], [W + 20, H + 10], [-20, H + 10]], fg);
+    g.restore();
+  });
+  // the black dividing lines
+  for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(xAt(k, H + 10), H + 10); g.lineTo(xAt(k, yTop + 20), yTop + 20); g.lineWidth = Math.max(5, Math.min(W, H) * .012); g.strokeStyle = "#050505"; g.lineCap = 'butt'; g.stroke(); }
   const sh = g.createLinearGradient(0, y0 + rT + cT, 0, y0 + rT + cT + H * .05); sh.addColorStop(0, 'rgba(0,20,50,.45)'); sh.addColorStop(1, 'rgba(0,20,50,0)');
   poly([[-20, y0 + rT + cT], [W + 20, y1 + rT + cT], [W + 20, y1 + rT + cT + H * .05], [-20, y0 + rT + cT + H * .05]], sh);
   // pockets cut into the far rail
@@ -1382,54 +1443,6 @@ function drawMenuProps(g, W, H, vmin) {
     const bulb = g.createRadialGradient(lx, ly + ls * .26, 0, lx, ly + ls * .26, ls * .55); bulb.addColorStop(0, '#fffaf0'); bulb.addColorStop(.35, 'rgba(255,230,170,.9)'); bulb.addColorStop(1, 'rgba(255,190,90,0)');
     g.fillStyle = bulb; g.beginPath(); g.ellipse(lx, ly + ls * .27, ls * .55, ls * .2, 0, 0, Math.PI * 2); g.fill(); }
 
-  // ---- old hand saw: brushed steel with rust, riveted wooden handle ----
-  { const x = W * .26, y = H * .955, L = vmin * .3, rot = -.1, P = .62;
-    contact(x + L * .32, y + L * .03, L * .62, L * .07, .55);
-    g.save(); flat(x, y, rot, P);
-    const bl = g.createLinearGradient(0, -L * .19, 0, 0); bl.addColorStop(0, '#5d666d'); bl.addColorStop(.25, '#c9d1d7'); bl.addColorStop(.55, '#8e989f'); bl.addColorStop(.8, '#b5bec4'); bl.addColorStop(1, '#4b545a');
-    g.beginPath(); g.moveTo(L * .2, -L * .19); g.lineTo(L * .98, -L * .055); g.lineTo(L, 0); g.lineTo(L * .2, 0); g.closePath(); g.fillStyle = bl; g.fill();
-    g.save(); g.clip();
-    for (let k = 0; k < 90; k++) { g.strokeStyle = `rgba(${rnd() < .5 ? '255,255,255' : '0,0,0'},${.04 + rnd() * .07})`; g.lineWidth = .6 + rnd(); const yy = -L * .19 * rnd(); g.beginPath(); g.moveTo(L * .2, yy); g.lineTo(L, yy + L * .02); g.stroke(); }
-    for (let k = 0; k < 9; k++) { const rx = L * (.3 + rnd() * .65), ry = -L * rnd() * .15, rr = L * (.012 + rnd() * .035); const rg = g.createRadialGradient(rx, ry, 0, rx, ry, rr); rg.addColorStop(0, 'rgba(120,52,14,.75)'); rg.addColorStop(.6, 'rgba(150,75,25,.35)'); rg.addColorStop(1, 'rgba(150,75,25,0)'); g.fillStyle = rg; g.beginPath(); g.ellipse(rx, ry, rr * 1.8, rr, rnd(), 0, Math.PI * 2); g.fill(); }
-    g.restore();
-    g.strokeStyle = 'rgba(30,34,38,.9)'; g.lineWidth = L * .006; g.beginPath(); g.moveTo(L * .2, -L * .19); g.lineTo(L * .98, -L * .055); g.stroke();
-    for (let t = L * .2; t < L * .995; t += L * .018) { const tg = g.createLinearGradient(t, 0, t + L * .018, 0); tg.addColorStop(0, '#d3d9dd'); tg.addColorStop(1, '#3e464c'); g.fillStyle = tg; g.beginPath(); g.moveTo(t, 0); g.lineTo(t + L * .006, L * .02); g.lineTo(t + L * .018, 0); g.closePath(); g.fill(); }
-    const hd = g.createLinearGradient(0, -L * .27, L * .22, L * .05); hd.addColorStop(0, '#6b3412'); hd.addColorStop(.4, '#8f4a1d'); hd.addColorStop(1, '#2e1305');
-    g.beginPath(); g.moveTo(L * .24, -L * .23); g.bezierCurveTo(L * .14, -L * .31, L * .02, -L * .25, 0, -L * .12); g.lineTo(L * .03, L * .03); g.bezierCurveTo(L * .1, L * .07, L * .2, L * .05, L * .25, L * .02); g.closePath(); g.fillStyle = hd; g.fill();
-    g.save(); g.clip(); for (let k = 0; k < 14; k++) { g.strokeStyle = `rgba(30,10,2,${.2 + rnd() * .25})`; g.lineWidth = .8; const o = (rnd() - .5) * L * .3; g.beginPath(); g.moveTo(-L * .05, o - L * .1); g.bezierCurveTo(L * .08, o - L * .06, L * .15, o - L * .14, L * .3, o - L * .08); g.stroke(); } g.restore();
-    g.fillStyle = '#140802'; g.beginPath(); g.ellipse(L * .12, -L * .12, L * .055, L * .038, -.4, 0, Math.PI * 2); g.fill();
-    for (const [rx, ry] of [[L * .2, -L * .16], [L * .22, -L * .06], [L * .2, -L * .01]]) { const rv = g.createRadialGradient(rx - L * .003, ry - L * .003, 0, rx, ry, L * .011); rv.addColorStop(0, '#f6e2a6'); rv.addColorStop(.5, '#a8822f'); rv.addColorStop(1, '#4a360e'); g.fillStyle = rv; g.beginPath(); g.arc(rx, ry, L * .011, 0, Math.PI * 2); g.fill(); }
-    g.restore(); }
-
-  // ---- worn playing cards, face down ----
-  { const x = W * .64, y = H * .955, cw = vmin * .075, ch = cw * 1.4, P = .55;
-    contact(x, y + ch * .12, cw * 2.1, ch * .28, .5);
-    [[-.55, -cw * .55], [-.2, 0], [.25, cw * .6]].forEach(([rot, dx], i) => {
-      g.save(); flat(x + dx, y - i * 2, rot, P);
-      g.fillStyle = '#e9e1cf'; g.beginPath(); g.roundRect(-cw / 2, -ch / 2, cw, ch, cw * .07); g.fill();
-      g.fillStyle = '#5a0f12'; g.beginPath(); g.roundRect(-cw * .42, -ch * .44, cw * .84, ch * .88, cw * .04); g.fill();
-      g.save(); g.clip(); g.strokeStyle = 'rgba(214,170,98,.45)'; g.lineWidth = cw * .012;
-      for (let k = -14; k <= 14; k++) { g.beginPath(); g.moveTo(k * cw * .09 - ch, -ch); g.lineTo(k * cw * .09 + ch, ch); g.moveTo(k * cw * .09 + ch, -ch); g.lineTo(k * cw * .09 - ch, ch); g.stroke(); }
-      g.restore();
-      g.strokeStyle = 'rgba(214,170,98,.8)'; g.lineWidth = cw * .02; g.beginPath(); g.roundRect(-cw * .36, -ch * .39, cw * .72, ch * .78, cw * .03); g.stroke();
-      g.fillStyle = 'rgba(80,60,30,.18)'; g.beginPath(); g.arc(cw * .3, ch * .35, cw * .3, 0, Math.PI * 2); g.fill();      // grime
-      g.restore();
-    }); }
-
-  // ---- brass magnifying glass ----
-  { const x = W * .81, y = H * .93, r = vmin * .048, P = .6;
-    contact(x + r * .8, y + r * .25, r * 2.6, r * .45, .5);
-    g.save(); flat(x, y, -.5, P);
-    const hl = g.createLinearGradient(0, -r * .17, 0, r * .17); hl.addColorStop(0, '#1d0b03'); hl.addColorStop(.45, '#6e3615'); hl.addColorStop(.6, '#9a5a2c'); hl.addColorStop(1, '#170802');
-    g.fillStyle = hl; g.beginPath(); g.roundRect(r * 1.3, -r * .15, r * 2.1, r * .3, r * .15); g.fill();
-    const fe = g.createLinearGradient(0, -r * .2, 0, r * .2); fe.addColorStop(0, '#5c4310'); fe.addColorStop(.45, '#f1d27c'); fe.addColorStop(1, '#4a330a');
-    g.fillStyle = fe; g.fillRect(r * 1.02, -r * .19, r * .32, r * .38);
-    const lens = g.createRadialGradient(-r * .25, -r * .3, r * .05, 0, 0, r); lens.addColorStop(0, 'rgba(255,255,255,.35)'); lens.addColorStop(.5, 'rgba(160,200,230,.12)'); lens.addColorStop(1, 'rgba(20,40,60,.35)');
-    g.fillStyle = lens; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
-    const rim = g.createLinearGradient(-r, -r, r, r); rim.addColorStop(0, '#f6dd92'); rim.addColorStop(.35, '#a07824'); rim.addColorStop(.7, '#5a400d'); rim.addColorStop(1, '#c9a24a');
-    g.lineWidth = r * .16; g.strokeStyle = rim; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = r * .05; g.beginPath(); g.arc(0, 0, r * .78, Math.PI * 1.1, Math.PI * 1.45); g.stroke();
-    g.restore(); }
 }
 
 /* ================= NET: peer-to-peer online play (PeerJS) =================
@@ -1613,6 +1626,26 @@ const CARDS = {
     name: 'Ghost Stick', color: '#10b3d4',
     desc: 'Your cue turns into a <em>ghost</em> for this shot. The ball you hit <em>passes through other balls</em>.',
     art: () => ghostArt()
+  },
+  sab: {
+    name: 'Sabotage', color: '#e3263a',
+    desc: 'Saw the end off your opponent\'s stick. Their <em>next shot</em> goes <em>way off aim</em>.',
+    art: () => sabArt()
+  },
+  camo: {
+    name: 'Camouflage', color: '#7d858f',
+    desc: 'A curtain hides the table. Until your opponent\'s turn ends, <em>every ball looks the same</em>.',
+    art: () => camoArt()
+  },
+  short: {
+    name: 'Short Turn', color: '#e89a6e',
+    desc: 'Shock the table. On your opponent\'s next turn, <em>after 1 ball</em> the turn <em>comes back to you</em>.',
+    art: () => shortArt()
+  },
+  aim: {
+    name: 'Aim Bot', color: '#1fbf55',
+    desc: 'Fit a neon tip. For this turn your aim line is <em>green</em> and goes <em>all the way</em>.',
+    art: () => aimArt()
   }
 };
 
@@ -1653,6 +1686,39 @@ function ghostArt() {
     <circle cx="163" cy="45" r="7" stroke-width="6"/>
     <path d="${spark(56, 56, 9)} ${spark(150, 150, 7)} ${spark(118, 34, 5)}" stroke-width="5"/>
   </g>`;
+}
+const CH = (inner) => `<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" filter="url(#chalk)">${inner}</g>`;
+function sabArt() {
+  const r = sketchSeed(21);
+  return CH(`<path d="${sketchLine(r, 30, 150, 170, 150, 1.2)}" stroke-width="13"/>
+    <path d="M118 128 L128 172" stroke-width="5" stroke-dasharray="4 5"/>
+    <path d="${sketchLine(r, 60, 40, 150, 120, 1.2)} L162 108 L78 28 Z" stroke-width="7"/>
+    <path d="M62 52 l8 -2 l2 8 l8 -2 l2 8 l8 -2 l2 8 l8 -2 l2 8 l8 -2 l2 8 l8 -2 l2 8" stroke-width="4"/>
+    <path d="M78 28 Q56 8 38 26 Q30 44 58 50" stroke-width="7"/>
+    <path d="M172 140 l10 -6 M174 156 l12 4 M168 168 l6 10" stroke-width="5"/>`);
+}
+function camoArt() {
+  const r = sketchSeed(31);
+  let folds = '';
+  for (const x of [46, 66, 86, 114, 134, 154]) folds += `<path d="${sketchLine(r, x, 44, x + (x < 100 ? -6 : 6), 168, 1.4)}" stroke-width="5"/>`;
+  return CH(`<path d="${sketchLine(r, 22, 34, 178, 34, 1)}" stroke-width="10"/>
+    <path d="M30 40 Q60 110 36 172 M100 40 Q96 110 70 172 M100 40 Q104 110 130 172 M170 40 Q140 110 164 172" stroke-width="7"/>${folds}
+    <path d="M86 112 q14 -10 28 0" stroke-width="6"/><circle cx="100" cy="128" r="6" stroke-width="5"/>`);
+}
+function shortArt() {
+  return CH(`<rect x="22" y="70" width="62" height="44" rx="12" stroke-width="8"/><rect x="116" y="70" width="62" height="44" rx="12" stroke-width="8"/>
+    <path d="M36 92 h34 M130 92 h34" stroke-width="7"/>
+    <path d="M53 114 Q50 160 100 172 Q150 160 147 114" stroke-width="5"/>
+    <path d="M108 20 L86 56 L106 56 L90 92" stroke-width="8"/>
+    <circle cx="100" cy="140" r="14" stroke-width="5" stroke-dasharray="6 6"/>`);
+}
+function aimArt() {
+  const r = sketchSeed(41);
+  return CH(`<circle cx="118" cy="84" r="46" stroke-width="7"/><circle cx="118" cy="84" r="10" stroke-width="6"/>
+    <path d="M118 26 v20 M118 122 v20 M60 84 h20 M156 84 h20" stroke-width="7"/>
+    <path d="${sketchLine(r, 26, 176, 92, 112, 1.2)}" stroke-width="12"/>
+    <path d="M100 104 l8 -8" stroke-width="16"/>
+    <path d="M30 120 l10 6 M40 104 l12 2" stroke-width="4"/>`);
 }
 function cardSVG(id) {
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><filter id="chalk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs>${CARDS[id].art()}</svg>`;
@@ -1724,7 +1790,7 @@ function useViewedCard() {
   const why = cardBlockReason(); if (why) { $('cardWhy').textContent = why; return; }
   const { id } = handUI.view; closeCard();
   if (id === 'web') { game.cardMode = { id }; updateHud(); toast('Choose a pocket for the Net Blocker'); }
-  else if (id === 'ghost') applyCard(game.S.turn, 'ghost');
+  else applyCard(game.S.turn, id);
 }
 // apply a card for player p (called locally, by the AI, and when the opponent's message arrives)
 function applyCard(p, id, arg, fromNet) {
@@ -1737,9 +1803,13 @@ function applyCard(p, id, arg, fromNet) {
   h.splice(i, 1); S.usedCard = true;
   if (id === 'web') { S.webs = S.webs.filter(w => w.k !== arg); S.webs.push({ k: arg, turns: CARDS.web.turns }); syncWebs(S); }
   if (id === 'ghost') S.ghost = true;
+  if (id === 'sab') S.sab = 1 - p;                                   // their next shot goes wide
+  if (id === 'camo') { S.camo = 1 - p; S.camoLeft = 2; }             // lasts through their next turn
+  if (id === 'short') S.short = 1 - p;                               // their next turn ends after one ball
+  if (id === 'aim') S.aim = p;                                       // for the rest of your turn
   if (game.mode === 'online' && !fromNet) NET.send({ t: 'card', p, id, arg });
   renderHand(); updateHud();
-  playCardFx(id, arg, src, !fromHand);
+  playCardFx(id, arg, src, !fromHand, p);
   if (!fromHand && game.mode !== 'local') setTimeout(() => toast(`${game.players[p].name} played ${CARDS[id].name}`), 450);
   return true;
 }
@@ -1788,10 +1858,11 @@ function fxLoop(now) {
   else g.clearRect(0, 0, cv.width, cv.height);
 }
 function fxKick() { if (!FX.raf) { FX.last = 0; FX.raf = requestAnimationFrame(fxLoop); } }
-function playCardFx(id, k, src, faceDown) {
+function playCardFx(id, k, src, faceDown, who) {
   const T0 = performance.now(), FLY = 380, REST = 420, DIS = 900;
   if (id === 'web') FX.netAt[k] = T0 + FLY + REST + DIS * .75;
-  FX.busyUntil = T0 + FLY + REST + DIS + (id === 'ghost' ? GH.TOTAL * 1000 + 100 : 300);
+  FX.busyUntil = T0 + FLY + REST + DIS + (id === 'ghost' ? GH.TOTAL * 1000 + 100 : SHOW_T[id] ? SHOW_T[id] * 1000 + 100 : 300);
+  if (id === 'camo') FX.camoAt = T0 + FLY + REST + DIS + 520;   // the balls go grey while the curtain is shut
   // it lands in the middle of the table
   const land = toScreen(0, 0);
   const cw = Math.max(64, Math.min(150, 220 * view.sc)), ch = cw / .7;
@@ -1840,30 +1911,38 @@ function playCardFx(id, k, src, faceDown) {
     el.style.maskImage = el.style.webkitMaskImage = url; el.style.maskSize = el.style.webkitMaskSize = '100% 100%';
     fxKick();
     if (t < 1) requestAnimationFrame(step);
-    else { el.remove(); if (id === 'ghost') startGhostAnim(); else setTimeout(() => scary(false), 350); }
+    else { el.remove(); if (id === 'ghost') startGhostAnim(who); else if (SHOW_T[id]) startShow(id, who); }
   };
   requestAnimationFrame(step);
   if (id === 'web') setTimeout(() => play('web', 1, 1), FX.netAt[k] - T0);
 }
 // Ghost Stick: your stick lies down on the rail, magic salt is poured along it, it frosts over into a ghost, then you pick it back up
-const GH = { MOVE: .65, POUR: 1.9, GLOW: .55, BACK: .65 };
-GH.TOTAL = GH.MOVE + GH.POUR + GH.GLOW + GH.BACK;
-function startGhostAnim() { game.ghostAnim = { t0: performance.now(), salt: [], last: 0, click: 0 }; }
+const GH = { MOVE: .65, LET: .25, POUR: 1.9, GLOW: .45, GRAB: .3, BACK: .65 };
+GH.TOTAL = GH.MOVE + GH.LET + GH.POUR + GH.GLOW + GH.GRAB + GH.BACK;
+// p = who played it: on your screen your stick goes to your (near) rail; your opponent's goes to the far rail, in front of them
+function startGhostAnim(p) { game.ghostAnim = { t0: performance.now(), salt: [], last: 0, click: 0, s: sideOf(p) }; }
 const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 function drawGhostAnim(g, c, aim) {
   const A = game.ghostAnim; if (!A) return false;
   const now = performance.now(), t = (now - A.t0) / 1000, dt = Math.min(.05, A.last ? (now - A.last) / 1000 : 0); A.last = now;
   if (t >= GH.TOTAL) { game.ghostAnim = null; return false; }
-  // poses: in your hand (aiming at the cue ball) and lying on the near rail
-  const tipD = R + 16, aTip = { x: c.x - aim.dx * tipD, y: c.y - aim.dy * tipD }, aAng = Math.atan2(aim.dy, aim.dx);
-  const railY = HW + CUSH_W + RAIL_W * .52, lTip = { x: 600, y: railY }, lAng = 0;
+  const S1 = GH.MOVE, S2 = S1 + GH.LET, S3 = S2 + GH.POUR, S4 = S3 + GH.GLOW, S5 = S4 + GH.GRAB;
+  g.save(); g.scale(A.s, A.s);
+  // poses (in the player's own frame): in hand aiming at the cue ball, and lying on their rail
+  const tipD = R + 16, f = A.s;
+  const aTip = { x: f * (c.x - aim.dx * tipD), y: f * (c.y - aim.dy * tipD) }, aAng = Math.atan2(aim.dy, aim.dx) + (f < 0 ? Math.PI : 0);
+  const railY = RAIL_Y(), lTip = { x: 600, y: railY }, lAng = 0;
   let k = 0;
-  if (t < GH.MOVE) k = ease(t / GH.MOVE); else if (t < GH.MOVE + GH.POUR + GH.GLOW) k = 1; else k = 1 - ease((t - GH.MOVE - GH.POUR - GH.GLOW) / GH.BACK);
+  if (t < S1) k = ease(t / S1); else if (t < S5) k = 1; else k = 1 - ease((t - S5) / GH.BACK);
   let dAng = lAng - aAng; while (dAng > Math.PI) dAng -= Math.PI * 2; while (dAng < -Math.PI) dAng += Math.PI * 2;
   const ang = aAng + dAng * k, tx = aTip.x + (lTip.x - aTip.x) * k, ty = aTip.y + (lTip.y - aTip.y) * k, dx = Math.cos(ang), dy = Math.sin(ang);
-  const tp = t - GH.MOVE, pour = Math.max(0, Math.min(1, tp / GH.POUR)), glow = t < GH.MOVE + GH.POUR ? 0 : Math.min(1, (t - GH.MOVE - GH.POUR) / GH.GLOW);
-  const L = 1460, frost = t < GH.MOVE ? 0 : pour * .97;
+  const tp = t - S2, pour = Math.max(0, Math.min(1, tp / GH.POUR)), glow = t < S3 ? 0 : Math.min(1, (t - S3) / GH.GLOW);
+  const L = 1460, frost = t < S2 ? 0 : pour * .97;
   drawCue(g, tx + dx * (R + 10), ty + dy * (R + 10), dx, dy, 0, 1, { frost, glow, lift: Math.sin(Math.min(1, k) * Math.PI) });
+  // the hand: carries the stick to the rail, lets go, and later comes back to pick it up
+  const gx = tx - dx * 1000, gy = ty - dy * 1000;
+  const hk = t < S1 ? 1 : t < S2 ? 1 - (t - S1) / GH.LET : t < S4 ? 0 : t < S5 ? (t - S4) / GH.GRAB : 1;
+  drawHand(g, gx, gy, hk, t > S1 && t < S5);
   // the shaker travels from the butt to the tip, pouring
   if (tp > -.15 && tp < GH.POUR + .25) {
     const fade = Math.min(1, (tp + .15) / .2, (GH.POUR + .25 - tp) / .25);
@@ -1882,6 +1961,7 @@ function drawGhostAnim(g, c, aim) {
     g.beginPath(); g.arc(x, y, landed ? 4.5 : 6 - u * 1.5, 0, Math.PI * 2); g.fill();
   }
   g.globalAlpha = 1;
+  g.restore();
   if (glow > 0 && glow < 1 && !A.whoosh) { A.whoosh = true; play('web', .7, 1.5); }
   return true;
 }
@@ -1901,10 +1981,16 @@ function drawShaker(g, x, y, alpha, t) {
 }
 // at the end of each shot: webs wear off with each new turn, and new turns can deal cards
 const CARD_IDS = Object.keys(CARDS);
-const randCard = () => CARD_IDS[Math.floor(Math.random() * CARD_IDS.length)];
+function randCard(S, p) {
+  const held = S && p != null ? S.hands[p] : [], last = S && S.lastDraw ? S.lastDraw[p] : null;
+  const w = CARD_IDS.map(id => (held.includes(id) ? .35 : 1) * (id === last ? .4 : 1));
+  let x = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < w.length; i++) if ((x -= w[i]) <= 0) return CARD_IDS[i];
+  return CARD_IDS[CARD_IDS.length - 1];
+}
 function giveCard(S, p, why) {
   if (S.hands[p].length >= MAX_HAND) return;
-  const id = randCard(); S.hands[p].push(id);
+  const id = randCard(S, p); S.hands[p].push(id); (S.lastDraw = S.lastDraw || [null, null])[p] = id;
   (S.notes = S.notes || []).push({ p, id, why });
 }
 // each player starts with 1 random card
@@ -1926,7 +2012,7 @@ function showCardNotes() {
 }
 function cardsAfterShot(shooter, ev) {
   const S = game.S; if (!S.hands || S.noCards) return;
-  if (game.mode === 'practice') { if (S.hands[0].length < MAX_HAND) S.hands[0].push(randCard()); S.usedCard = false; S.webs.forEach(w => w.turns--); S.webs = S.webs.filter(w => w.turns > 0); syncWebs(S); return; }
+  if (game.mode === 'practice') { if (S.hands[0].length < MAX_HAND) S.hands[0].push(randCard(S, 0)); S.usedCard = false; S.webs.forEach(w => w.turns--); S.webs = S.webs.filter(w => w.turns > 0); syncWebs(S); return; }
   // comeback card: every 3 of their own balls the shooter pots in one turn gives the other player a card
   if (ev && S.winner < 0) {
     const g = S.groups[shooter];
@@ -1941,6 +2027,10 @@ function newVisit() {
   S.webs.forEach(w => w.turns--); S.webs = S.webs.filter(w => w.turns > 0); syncWebs(S);
   S.usedCard = false;
   S.run = 0; S.ghost = false;
+  const prev = 1 - S.turn;
+  if (S.short === prev) S.short = -1;                                // their short turn is over
+  if (S.camoLeft > 0 && --S.camoLeft === 0) S.camo = -1;
+  S.aim = -1;
   // every 2nd turn you get, you draw a card at the start of it (max 3), so you can use it right away
   const p = S.turn; S.visits[p] = (S.visits[p] || 0) + 1;
   if (S.visits[p] % 2 === 0) giveCard(S, p, 'turn');
@@ -2031,7 +2121,8 @@ function aiMaybeUseCard() {
   if (game.S.noCards) return;
   const S = game.S, me = S.turn, op = 1 - me;
   if (S.isBreak || S.usedCard) return;
-  if (S.hands[me].includes('ghost') && Math.random() < .3) return applyCard(me, 'ghost');
+  const extra = ['ghost', 'sab', 'camo', 'short', 'aim'].filter(id => S.hands[me].includes(id));
+  if (extra.length && Math.random() < .35) return applyCard(me, extra[(Math.random() * extra.length) | 0]);
   if (!S.hands[me].includes('web')) return;
   if (Math.random() < .35) return; // doesn't always use it straight away
   const opp = game.B.filter(b => b.on && b.n && (S.groups[op] ? groupOf(b.n) === S.groups[op] : b.n !== 8));
@@ -2042,6 +2133,205 @@ function aiMaybeUseCard() {
     if (sc > bs) { bs = sc; best = k; }
   });
   if (best >= 0 && bs > .6) return applyCard(me, 'web', best);
+}
+
+/* ---------- table shows: card animations that happen on the table itself ----------
+   Each player "sits" at one long side of the table. On this screen you sit at the near (bottom) rail
+   and your opponent at the far (top) rail, so what they do happens in front of them, over there.
+   Shows are drawn in near-side coordinates and turned 180° for the far side. */
+function sideOf(p) { return game.mode === 'local' || game.mode === 'practice' ? 1 : (p === game.me ? 1 : -1); }
+const SHOW_T = { sab: 3.3, camo: 1.9, short: 2.9, aim: 3.7 };
+function startShow(kind, p) { game.show = { kind, p, s: sideOf(kind === 'sab' ? 1 - p : p), t0: performance.now(), last: 0, parts: [], f: {} }; }
+const lerp = (a, b, k) => a + (b - a) * k;
+const RAIL_Y = () => HW + CUSH_W + RAIL_W * .52;
+const SKIN = ['#f3c29f', '#e0a37c', '#a9694a'];
+
+// a hand seen from above: sleeve coming in from your edge of the table, closed around something at (x, y)
+function drawHand(g, x, y, k, open) {
+  if (k <= 0) return;
+  const ax = x + 90, ay = y + 1100;                       // the arm runs off the near edge
+  const hx = lerp(ax, x, k), hy = lerp(ay, y, k), ang = Math.atan2(hy - ay, hx - ax);
+  g.save();
+  g.fillStyle = 'rgba(0,8,20,.35)'; g.beginPath(); g.ellipse(hx + 40, hy + 60, 95, 70, 0, 0, Math.PI * 2); g.fill();
+  g.translate(hx, hy); g.rotate(ang + Math.PI / 2);
+  // sleeve
+  const sl = g.createLinearGradient(-70, 0, 70, 0); sl.addColorStop(0, '#15181d'); sl.addColorStop(.45, '#3a4049'); sl.addColorStop(1, '#101317');
+  g.fillStyle = sl; g.beginPath(); g.roundRect(-62, 70, 124, 1200, 30); g.fill();
+  g.fillStyle = '#4b525c'; g.beginPath(); g.roundRect(-66, 66, 132, 34, 12); g.fill();          // cuff
+  // wrist and fist
+  const sk = g.createRadialGradient(-20, -20, 6, 0, 0, 85); sk.addColorStop(0, SKIN[0]); sk.addColorStop(.6, SKIN[1]); sk.addColorStop(1, SKIN[2]);
+  g.fillStyle = sk; g.beginPath(); g.roundRect(-44, 20, 88, 70, 22); g.fill();
+  g.beginPath(); g.ellipse(0, -10, 66, open ? 62 : 54, 0, 0, Math.PI * 2); g.fill();
+  if (!open) {
+    g.fillStyle = 'rgba(120,60,35,.35)';
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(-42 + i * 28, -52, 14, 9, 0, 0, Math.PI * 2); g.fill(); }        // knuckles
+    g.strokeStyle = 'rgba(110,55,30,.5)'; g.lineWidth = 3; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-28 + i * 28, -58); g.lineTo(-28 + i * 28, -30); g.stroke(); }
+  } else {
+    g.fillStyle = sk; for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(-50 + i * 27, -120, 22, 70, 11); g.fill(); }
+  }
+  g.fillStyle = sk; g.beginPath(); g.ellipse(-58, 0, 22, 42, -.5, 0, Math.PI * 2); g.fill();              // thumb
+  g.restore();
+}
+// a hand saw seen from above, its blade running along the x axis, teeth toward +y
+function drawSaw(g, x, y, ang, a) {
+  g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(ang);
+  g.fillStyle = 'rgba(0,8,20,.35)'; g.beginPath(); g.ellipse(30, 40, 360, 60, 0, 0, Math.PI * 2); g.fill();
+  const bl = g.createLinearGradient(0, -70, 0, 10); bl.addColorStop(0, '#59626a'); bl.addColorStop(.3, '#d3dade'); bl.addColorStop(.6, '#8d979e'); bl.addColorStop(1, '#4b545a');
+  g.fillStyle = bl; g.beginPath(); g.moveTo(-300, -60); g.lineTo(230, -22); g.lineTo(230, 8); g.lineTo(-300, 8); g.closePath(); g.fill();
+  g.fillStyle = '#9aa4ab'; g.beginPath(); for (let t = -300; t < 228; t += 14) { g.moveTo(t, 8); g.lineTo(t + 5, 20); g.lineTo(t + 14, 8); } g.fill();
+  for (let k = 0; k < 6; k++) { g.fillStyle = 'rgba(130,60,20,.35)'; g.beginPath(); g.ellipse(-220 + k * 80, -20 + (k % 3) * 8, 18, 8, 0, 0, Math.PI * 2); g.fill(); }
+  const hd = g.createLinearGradient(-430, -90, -290, 30); hd.addColorStop(0, '#8f4a1d'); hd.addColorStop(1, '#3a1606');
+  g.fillStyle = hd; g.beginPath(); g.moveTo(-290, -80); g.quadraticCurveTo(-420, -110, -440, -20); g.quadraticCurveTo(-420, 40, -290, 24); g.closePath(); g.fill();
+  g.fillStyle = '#1b0b03'; g.beginPath(); g.ellipse(-370, -25, 38, 26, -.2, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#d9b45a'; for (const [rx, ry] of [[-305, -50], [-300, 0]]) { g.beginPath(); g.arc(rx, ry, 7, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}
+function sparks(A, x, y, n, cols, sp, up) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (.4 + Math.random() * .6); A.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (up || 0), t: 0, d: .35 + Math.random() * .4, r: 3 + Math.random() * 4, c: cols[(Math.random() * cols.length) | 0] }); }
+}
+function drawParts(g, A, dt, grav) {
+  A.parts = A.parts.filter(q => (q.t += dt) < q.d);
+  for (const q of A.parts) { q.vy += (grav || 0) * dt; q.x += q.vx * dt; q.y += q.vy * dt; g.globalAlpha = 1 - q.t / q.d; g.fillStyle = q.c; g.beginPath(); g.arc(q.x, q.y, q.r, 0, Math.PI * 2); g.fill(); }
+  g.globalAlpha = 1;
+}
+
+// Draws the running show. Returns true while it is busy with the shooter's own stick (so the normal cue is hidden).
+function drawShow(g, c, aim) {
+  const A = game.show; if (!A) return false;
+  const now = performance.now(), t = (now - A.t0) / 1000, dt = Math.min(.05, A.last ? (now - A.last) / 1000 : 0); A.last = now;
+  if (t >= SHOW_T[A.kind]) { game.show = null; return false; }
+  g.save(); g.scale(A.s, A.s);
+  const ry = RAIL_Y();
+  let usesStick = false;
+  if (A.kind === 'sab') {
+    // the victim's stick is laid on their rail, the saw takes the end off, then it goes back
+    const k = t < .5 ? ease(t / .5) : t < 2.7 ? 1 : 1 - ease((t - 2.7) / .6);
+    const tipX = 640, y = lerp(ry + 700, ry, k);
+    const cutT = 2.05, cutDone = t > cutT;
+    drawCue(g, tipX + R + 10, y, 1, 0, 0, 1, cutDone ? { cut: 150 } : {});
+    if (cutDone) {                                         // the cut-off end drops away
+      const u = Math.min(1, (t - cutT) / .6);
+      g.save(); g.globalAlpha = 1 - u; g.translate(tipX + 40 + u * 160, y + u * u * 260); g.rotate(u * 1.6);
+      drawCue(g, R + 10 - 75, 0, 1, 0, 0, 1, { piece: 150 }); g.restore();
+    }
+    if (t > .45 && t < cutT + .35) {
+      const s = Math.min(1, (t - .45) / .2, (cutT + .35 - t) / .25), stroke = Math.sin((t - .45) * 15) * 85;
+      const sx = tipX - 150, depth = Math.min(1, (t - .55) / 1.5) * 14;
+      drawSaw(g, sx + 6, y - 30 + depth + stroke * .05, Math.PI / 2, s);                       // blade across the stick
+      if (t > .55 && t < cutT && Math.abs(Math.cos((t - .45) * 15)) > .6) {
+        sparks(A, sx, y, 2, ['#f3dcb0', '#d9a86c', '#fff1d2'], 220, 60);
+        if (!A.f.s || now - A.f.s > 150) { A.f.s = now; play('gutter', .3, 1.9 + Math.random() * .3); }
+      }
+      if (cutDone && !A.f.cut) { A.f.cut = 1; play('click', .7, .7); }
+    }
+    drawParts(g, A, dt, 600);
+  } else if (A.kind === 'camo') {
+    // a grey stage curtain closes over the table, then gets swept open again
+    const X = HL + CUSH_W + RAIL_W, Y = HW + CUSH_W + RAIL_W;
+    let close = t < .55 ? ease(t / .55) : t < .95 ? 1 : 1 - ease(Math.min(1, (t - .95) / .6));
+    if (t > .5 && !A.f.a) { A.f.a = 1; play('gutter', .5, .55); }
+    if (t > .95 && !A.f.b) { A.f.b = 1; play('gutter', .55, .7); }
+    if (close > .001) {
+      const half = X * close;
+      for (const side of [-1, 1]) {
+        const x0 = side < 0 ? -X : X - half, wdt = half, folds = 9;
+        g.save(); g.beginPath(); g.rect(x0, -Y, wdt, Y * 2); g.clip();
+        const fw = wdt / folds;
+        for (let i = 0; i < folds; i++) {
+          const fx = x0 + i * fw, gr = g.createLinearGradient(fx, 0, fx + fw, 0);
+          gr.addColorStop(0, '#5d6168'); gr.addColorStop(.35, '#9ca1a8'); gr.addColorStop(.55, '#80858c'); gr.addColorStop(1, '#4a4e54');
+          g.fillStyle = gr; g.fillRect(fx, -Y, fw + 1, Y * 2);
+        }
+        const top = g.createLinearGradient(0, -Y, 0, -Y + 160); top.addColorStop(0, 'rgba(20,22,26,.65)'); top.addColorStop(1, 'rgba(20,22,26,0)');
+        g.fillStyle = top; g.fillRect(x0, -Y, wdt, 160);
+        const bot = g.createLinearGradient(0, Y - 120, 0, Y); bot.addColorStop(0, 'rgba(20,22,26,0)'); bot.addColorStop(1, 'rgba(20,22,26,.55)');
+        g.fillStyle = bot; g.fillRect(x0, Y - 120, wdt, 120);
+        g.restore();
+        // the leading edge casts a soft shadow onto the table
+        const ex = side < 0 ? -X + half : X - half, sh = g.createLinearGradient(ex, 0, ex - side * -60, 0);
+        sh.addColorStop(0, 'rgba(0,0,0,.4)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(Math.min(ex, ex + side * -60), -Y, 60, Y * 2);
+      }
+      // a dark rod along the top edge
+      g.fillStyle = '#1d1f23'; g.fillRect(-X, -Y - 18, X * 2, 22);
+    }
+  } else if (A.kind === 'short') {
+    // two defibrillator paddles pressed onto the cloth, a charge, then a shock that ripples across the table
+    const inK = t < .6 ? ease(t / .6) : t < 2.1 ? 1 : 1 - ease(Math.min(1, (t - 2.1) / .7));
+    const zap = 1.35, charge = Math.max(0, Math.min(1, (t - .6) / (zap - .6)));
+    for (const sx of [-330, 330]) {
+      const px = sx, py = lerp(ry + 900, 30, inK);
+      // cable back to your side
+      g.strokeStyle = '#121418'; g.lineWidth = 14; g.beginPath(); g.moveTo(px, py + 70); g.bezierCurveTo(px * .6, py + 400, px * .2, ry + 200, px * .1, ry + 900); g.stroke();
+      g.save(); g.translate(px, py);
+      g.fillStyle = 'rgba(0,8,20,.4)'; g.beginPath(); g.roundRect(-95 + 14, -60 + 18, 190, 130, 26); g.fill();
+      const body = g.createLinearGradient(0, -60, 0, 70); body.addColorStop(0, '#e9ecef'); body.addColorStop(.5, '#b8bec4'); body.addColorStop(1, '#6f767d');
+      g.fillStyle = body; g.beginPath(); g.roundRect(-95, -60, 190, 130, 26); g.fill();
+      g.fillStyle = '#2b2f35'; g.beginPath(); g.roundRect(-70, -20, 140, 44, 20); g.fill();                     // handle
+      g.fillStyle = charge > 0 && t < zap ? `rgba(255,${200 - charge * 120},40,${.5 + .5 * charge})` : '#4a5058';
+      g.beginPath(); g.arc(55, -38, 11, 0, Math.PI * 2); g.fill();                                              // charge light
+      g.fillStyle = '#e0303a'; g.beginPath(); g.roundRect(-82, -48, 30, 14, 5); g.fill();
+      g.restore();
+      drawHand(g, px + 10, py + 5, inK, false);
+    }
+    if (charge > 0 && t < zap && (!A.f.c || now - A.f.c > 120 - charge * 70)) { A.f.c = now; play('click', .08 + charge * .2, 1.6 + charge * 2.2); }
+    if (t >= zap && !A.f.z) { A.f.z = 1; play('rail1', 1, .55); play('pocket', .9, .6); play('click', 1, .5); sparks(A, 0, 30, 40, ['#ffffff', '#bff4ff', '#7fd8ff'], 900, 0); }
+    if (t >= zap && t < zap + .9) {
+      const u = (t - zap) / .9;
+      // flash, lightning between the paddles, and a ring that runs out across the table
+      g.fillStyle = `rgba(220,245,255,${.45 * (1 - Math.min(1, u * 3))})`; g.beginPath(); g.roundRect(-HL - CUSH_W - RAIL_W, -HW - CUSH_W - RAIL_W, (HL + CUSH_W + RAIL_W) * 2, (HW + CUSH_W + RAIL_W) * 2, 40); g.fill();
+      if (u < .35) for (let k = 0; k < 3; k++) {
+        g.strokeStyle = k ? 'rgba(160,230,255,.8)' : '#ffffff'; g.lineWidth = k ? 5 : 3; g.beginPath(); g.moveTo(-250, 30);
+        for (let x = -200; x <= 250; x += 50) g.lineTo(x, 30 + (Math.random() - .5) * 90); g.stroke();
+      }
+      const rr = 60 + u * 1700;
+      g.lineWidth = 50 * (1 - u) + 6; g.strokeStyle = `rgba(150,230,255,${.75 * (1 - u)})`; g.beginPath(); g.arc(0, 30, rr, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = 8; g.strokeStyle = `rgba(255,255,255,${.9 * (1 - u)})`; g.beginPath(); g.arc(0, 30, rr * .93, 0, Math.PI * 2); g.stroke();
+    }
+    drawParts(g, A, dt, 0);
+  } else if (A.kind === 'aim') {
+    // your stick goes to your rail, a hand twists the tip off like a bottle cap and screws on a neon one
+    usesStick = A.p === game.S.turn;
+    const tipD = R + 16;
+    const a0 = A.s > 0 ? { x: c.x - aim.dx * tipD, y: c.y - aim.dy * tipD, ang: Math.atan2(aim.dy, aim.dx) } : { x: -(c.x - aim.dx * tipD), y: -(c.y - aim.dy * tipD), ang: Math.atan2(aim.dy, aim.dx) + Math.PI };
+    const MOVE = .6, REACH = .3, TWIST = .9, POP = .35, NEW = .6, BACK = .65;
+    const T1 = MOVE, T2 = T1 + REACH, T3 = T2 + TWIST, T4 = T3 + POP, T5 = T4 + NEW, T6 = T5 + REACH;
+    const k = t < T1 ? ease(t / T1) : t < T6 ? 1 : 1 - ease(Math.min(1, (t - T6) / BACK));
+    let dA = 0 - a0.ang; while (dA > Math.PI) dA -= Math.PI * 2; while (dA < -Math.PI) dA += Math.PI * 2;
+    const ang = a0.ang + dA * k, tx = lerp(a0.x, 640, k), ty = lerp(a0.y, ry, k), dx = Math.cos(ang), dy = Math.sin(ang);
+    const tip = t < T3 ? 'old' : t < T4 ? 'none' : 'neon';
+    if (tip === 'old' || tip === 'none') drawCue(g, tx + dx * (R + 10), ty + dy * (R + 10), dx, dy, 0, 1, { tip: tip === 'old' ? undefined : 'none', lift: Math.sin(k * Math.PI) });
+    else {
+      const nk = Math.min(1, (t - T4) / NEW);
+      drawCue(g, tx + dx * (R + 10), ty + dy * (R + 10), dx, dy, 0, 1, { tip: nk > .5 ? 'neon' : 'none', lift: Math.sin(k * Math.PI) });
+      if (nk < .5) {                                        // the new tip slides on with a glow
+        g.save(); g.globalAlpha = nk * 2; g.shadowColor = '#3dff7a'; g.shadowBlur = 24 * view.sc * view.dpr; g.fillStyle = '#7dff9e';
+        g.beginPath(); g.roundRect(tx - 26 + (1 - nk * 2) * 60, ty - 7, 26, 14, 5); g.fill(); g.restore();
+      }
+    }
+    if (t >= T3 && !A.f.pop) { A.f.pop = 1; play('pocket', .9, 1.7); play('click', .6, 1.3); sparks(A, tx, ty, 14, ['#ffffff', '#bfe3ff', '#7fc0f0'], 420, 200); A.cap = { t: t }; }
+    if (A.cap && t - A.cap.t < .7) {                        // the old tip flies off spinning
+      const u = (t - A.cap.t) / .7;
+      g.save(); g.globalAlpha = 1 - u; g.translate(tx + 60 + u * 260, ty - u * 320 + u * u * 260); g.rotate(u * 9);
+      g.fillStyle = '#3c86cc'; g.fillRect(-14, -7, 14, 14); g.fillStyle = '#ecebe6'; g.fillRect(0, -7, 14, 14); g.restore();
+    }
+    if (t >= T4 + NEW * .5 && !A.f.on) { A.f.on = 1; play('web', .6, 1.7); sparks(A, tx, ty, 16, ['#3dff7a', '#d9ffe4', '#ffffff'], 380, 120); }
+    // the hand: carries the stick in, twists the tip, carries it back
+    const grip = { x: tx - 1000, y: ty };
+    if (t < T1) drawHand(g, grip.x, grip.y, 1, false);
+    else if (t < T2) drawHand(g, lerp(grip.x, tx + 10, (t - T1) / REACH), ty, 1, false);
+    else if (t < T5) { g.save(); g.translate(tx + 10, ty); g.rotate(t < T3 ? Math.sin((t - T2) * 22) * .25 : 0); drawHand(g, 0, 0, 1, false); g.restore(); }
+    else if (t < T6) drawHand(g, lerp(tx + 10, grip.x, (t - T5) / REACH), ty, 1, false);
+    else drawHand(g, grip.x, grip.y, 1, false);
+    drawParts(g, A, dt, 500);
+  }
+  g.restore();
+  return usesStick;
+}
+// ball jiggle while the shock passes under them (visual only)
+function showJiggle(b) {
+  const A = game.show; if (!A || A.kind !== 'short') return [0, 0];
+  const t = (performance.now() - A.t0) / 1000 - 1.35; if (t < 0 || t > .6) return [0, 0];
+  const a = (1 - t / .6) * 9; return [Math.sin(t * 90 + b.n * 7) * a, Math.cos(t * 80 + b.n * 3) * a];
 }
 
 /* ================= APP: game flow, input, HUD, online ================= */
@@ -2068,7 +2358,7 @@ function startGame(mode, opts) {
   // best-of-3: keep the running score when going on to the next game, otherwise start a new match
   if (opts.match) game.match = opts.match;
   else if (!opts.nextGame || !game.match) game.match = { bo: cfg.bo3 && mode !== 'practice' ? 3 : 1, wins: [0, 0], game: 1 };
-  FX.grainTo = 0; scaryN = 0; document.body.classList.remove('scary'); game.ghostAnim = null;
+  FX.grainTo = 0; scaryN = 0; document.body.classList.remove('scary'); game.ghostAnim = null; game.show = null; FX.camoAt = 0;
   const myName = cfg.name || 'You';
   if (mode === 'ai') game.players = [{ name: myName === 'You' ? 'You' : myName, type: 'human' }, { name: ['Rookie', 'Hustler', 'Shark'][game.aiLevel], type: 'ai' }];
   else if (mode === 'local') game.players = [{ name: 'Player 1', type: 'human' }, { name: 'Player 2', type: 'human' }];
@@ -2080,7 +2370,8 @@ function startGame(mode, opts) {
   game.breaker = opts.breaker ?? (mode === 'ai' ? (game.breaker === 0 && game.S ? 1 : 0) : 0);
   game.S = opts.S || newRules(game.breaker);
   if (!game.S.hands) Object.assign(game.S, { hands: [['web'], ['web']], webs: [], usedCard: false, visits: [0, 0] });
-  if (!opts.S) game.S.noCards = !cfg.cards;
+  if (!opts.S) { game.S.noCards = !cfg.cards; game.S.map = pickMap(opts.nextGame ? game.lastMap : null); }
+  game.lastMap = game.S.map;
   if (game.S.noCards) game.S.hands = [[], []];
   else if (!opts.S && mode !== 'practice') dealStartCards(game.S);
   if (mode === 'practice' && !game.S.noCards) game.S.hands = [['web', 'ghost', 'web'], []];
@@ -2115,6 +2406,12 @@ function beginTurn(first) {
 function shoot(shot, remote) {
   const S = game.S;
   if (S.isBreak && !remote) shot = { ...shot, V: shot.V * .93 };
+  if (S.sab >= 0 && S.sab === S.turn) {
+    // sawn-off stick: the shot comes off several degrees wide, with an unsure strike (the shooter's own screen
+    // rolls the dice and sends the result, so both screens play the same shot)
+    if (!remote) { const e = (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 5) * Math.PI / 180, ce = Math.cos(e), se = Math.sin(e); shot = { ...shot, dx: shot.dx * ce - shot.dy * se, dy: shot.dx * se + shot.dy * ce, V: shot.V * (.8 + Math.random() * .35) }; }
+    S.sab = -1;
+  }
   GHOST.armed = !!S.ghost; GHOST.used = false;
   game.preOn = new Set(game.B.filter(b => b.on && b.n).map(b => b.n));
   game.shotCall = needsEight(S, game.B, S.turn) ? (game.call ?? autoCall()) : null;
@@ -2138,9 +2435,11 @@ function onShotEnd() {
   if (game.mode === 'online' && !NET.host) { game.phase = 'wait'; if (game.pending) applyState(game.pending); return; }
   const S = game.S, shooter = S.turn;
   const out = resolveShot(S, game.ev, game.B, game.preOn, game.shotCall, game.mode === 'practice');
+  let shortHit = false;
+  if (S.short === shooter && S.winner < 0 && S.turn === shooter && !S.isBreak) { S.turn = 1 - shooter; S.bih = false; shortHit = true; }
   if (out.respot8) { const b8 = game.B.find(b => b.n === 8); const f = freeSpot(game.B.filter(b => b.n !== 8), FOOT_X, 0, 1); b8.on = true; b8.x = f.x; b8.y = f.y; b8.sink = -1; b8.dirty = true; }
   cardsAfterShot(shooter, game.ev);
-  const res = { msgs: out.msgs, foul: out.foul, shooter };
+  const res = { msgs: out.msgs, foul: out.foul, shooter, short: shortHit };
   if (game.mode === 'practice' && !game.B.some(b => b.on && b.n)) { res.msgs = res.msgs.concat(['Table cleared! Shots: ' + S.shots]); setTimeout(() => { game.B = rackBalls(Math.random); game.S = newRules(0); game.tray = []; beginTurn(true); }, 2200); }
   // online: send the raw result; each player words it for themselves
   if (game.mode === 'online') NET.send({ t: 'state', S, balls: packBalls(), res });
@@ -2150,6 +2449,7 @@ function onShotEnd() {
 function showResult(res) {
   if (!res) return;
   const S = game.S, nm = i => game.players[i].name, vsMode = game.mode === 'online' || game.mode === 'ai';
+  if (res.short) toast(vsMode && res.shooter === game.me ? 'Short Turn! One ball and your turn is over' : `Short Turn! Back to ${vsMode ? 'you' : nm(1 - res.shooter)}`);
   for (const x of res.msgs || []) {
     if (x === 'assign') {
       // each screen tells its own player what they are
@@ -2278,7 +2578,7 @@ function update(dt) {
 /* ---------- rendering ---------- */
 function render() {
   const g = $('c').getContext('2d');
-  buildTable(cfg.cloth);
+  buildTable((game.S && game.S.map) || 'blue');
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(view.table, 0, 0);
   if (!game.B.length) return;
   worldTransform(g);
@@ -2297,18 +2597,19 @@ function render() {
     g.lineWidth = 3 / view.sc; g.strokeStyle = game.drag === 'place' && !game.placeOk ? 'rgba(224,87,74,.9)' : `rgba(255,255,255,${.35 + .35 * pulse})`;
     g.setLineDash([10 / view.sc, 8 / view.sc]); g.beginPath(); g.arc(c.x, c.y, R + 10 + pulse * 4, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
   }
-  if (showAim && c.on) {
-    let aim = game.aim, power = game.power, call = game.call;
-    if (cur().type === 'remote' && game.remote) { aim = game.remote; power = game.remote.p || 0; call = game.remote.call; }
-    if (!drawGhostAnim(g, c, aim)) {
-      if (game.drag !== 'place') drawGuide(g, c, aim, call);
-      drawCue(g, c.x, c.y, aim.dx, aim.dy, 6 + power * 240, 1);
-    }
+  let aim = game.aim, power = game.power, call = game.call;
+  if (cur() && cur().type === 'remote' && game.remote) { aim = game.remote; power = game.remote.p || 0; call = game.remote.call; }
+  // card shows that use the shooter's own stick replace the normal aiming cue while they run
+  const stickBusy = (game.ghostAnim && c.on ? drawGhostAnim(g, c, aim) : false) || (game.show && game.show.kind === 'aim' && game.show.p === S.turn);
+  if (showAim && c.on && !stickBusy) {
+    if (game.drag !== 'place') drawGuide(g, c, aim, call);
+    drawCue(g, c.x, c.y, aim.dx, aim.dy, 6 + power * 240, 1);
   }
   if (game.cueAnim) {
     const a = game.cueAnim, k = a.t < .07 ? a.t / .07 : 1, pull = a.pull * (1 - k) - 6 * k;
     drawCue(g, a.x, a.y, a.dx, a.dy, pull + Math.max(0, (a.t - .15)) * 260, Math.max(0, 1 - Math.max(0, a.t - .2) / .4));
   }
+  if (game.show) drawShow(g, c, aim);
 }
 // ball-return tube: pocketed balls roll in from the rail, along the top, then down to the stack
 const TUBE = (() => {
@@ -2375,13 +2676,14 @@ function drawGuide(g, c, aim, call) {
   }
   if (mode === 0) return;
   g.lineCap = 'round';
+  if (S.aim >= 0 && S.aim === S.turn) return drawAimBot(g, c, aim, r);
   const L = Math.min(r.t, 4000);
   const ol = (draw, col, w) => { g.strokeStyle = 'rgba(0,15,35,.55)'; g.lineWidth = (w + 2.4) * px; draw(); g.stroke(); g.strokeStyle = col; g.lineWidth = w * px; draw(); g.stroke(); };
   ol(() => { g.beginPath(); g.moveTo(c.x + aim.dx * R, c.y + aim.dy * R); g.lineTo(c.x + aim.dx * L, c.y + aim.dy * L); }, 'rgba(255,255,255,.95)', 2);
   if (!r.hit) return;
   const gx = r.x, gy = r.y;
   let bad = false;
-  if (r.hit.type === 'ball') bad = !legalTarget(S, game.B, myTurn, r.hit.ball.n) && game.mode !== 'practice';
+  if (r.hit.type === 'ball') bad = !legalTarget(S, game.B, myTurn, r.hit.ball.n) && game.mode !== 'practice' && !camoOn();
   ol(() => { g.beginPath(); g.arc(gx, gy, R, 0, Math.PI * 2); }, bad ? 'rgba(255,90,80,1)' : 'rgba(255,255,255,.95)', 2.2);
   g.lineWidth = 2.2 * px; g.strokeStyle = bad ? 'rgba(255,90,80,1)' : 'rgba(255,255,255,.95)';
   if (bad) { const q = R * .5; g.beginPath(); g.moveTo(gx - q, gy - q); g.lineTo(gx + q, gy + q); g.moveTo(gx + q, gy - q); g.lineTo(gx - q, gy + q); g.stroke(); return; }
@@ -2398,6 +2700,36 @@ function drawGuide(g, c, aim, call) {
   }
 }
 
+function camoOn() { const S = game.S; return !!S && S.camo >= 0 && performance.now() > (FX.camoAt || 0); }
+// Aim Bot: neon green lines that follow the shot as far as they can: off cushions, and the object ball all the way
+function drawAimBot(g, c, aim, r) {
+  const px = 1 / view.sc, G = '#3dff7a';
+  const ol = (pts, w, a) => {
+    g.save(); g.shadowColor = G; g.shadowBlur = 10 * view.sc * view.dpr;
+    g.strokeStyle = 'rgba(0,25,10,.6)'; g.lineWidth = (w + 2.6) * px; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+    g.strokeStyle = `rgba(61,255,122,${a})`; g.lineWidth = w * px; g.stroke(); g.restore();
+  };
+  // follow a path through up to n cushion bounces, stopping at a ball or a pocket
+  const path = (x, y, dx, dy, skip, n) => {
+    const pts = [[x, y]];
+    for (let i = 0; i <= n; i++) {
+      const h = castRay(game.B, x, y, dx, dy, skip), t = Math.min(h.t, 5000);
+      x += dx * t; y += dy * t; pts.push([x, y]);
+      if (!h.hit || h.hit.type !== 'rail') return { pts, hit: h.hit, x, y };
+      const d = dx * h.hit.nx + dy * h.hit.ny; dx -= 2 * d * h.hit.nx; dy -= 2 * d * h.hit.ny; skip = -1; x += dx * .5; y += dy * .5;
+    }
+    return { pts, hit: null, x, y };
+  };
+  const cueP = path(c.x + aim.dx * R, c.y + aim.dy * R, aim.dx, aim.dy, 0, 2);
+  ol(cueP.pts, 2.4, .95);
+  if (cueP.hit && cueP.hit.type === 'ball') {
+    const b = cueP.hit.ball, gx = cueP.x, gy = cueP.y; let nx = b.x - gx, ny = b.y - gy; const l = Math.hypot(nx, ny); nx /= l; ny /= l;
+    g.save(); g.strokeStyle = G; g.lineWidth = 2.4 * px; g.beginPath(); g.arc(gx, gy, R, 0, Math.PI * 2); g.stroke(); g.restore();
+    ol(path(b.x + nx * R, b.y + ny * R, nx, ny, b.n, 1).pts, 2.4, .95);
+    const cs = Math.max(0, nx * aim.dx + ny * aim.dy); let tx = aim.dx - cs * nx, ty = aim.dy - cs * ny; const tl = Math.hypot(tx, ty);
+    if (tl > .02) ol(path(gx, gy, tx / tl, ty / tl, 0, 1).pts, 1.8, .6);
+  }
+}
 /* ---------- HUD ---------- */
 const icons = {}, iconImg = {};
 function buildHudIcons() {
@@ -2420,14 +2752,15 @@ function updateHud() {
     let nums = [];
     if (g) { nums = (g === 'solids' ? [1, 2, 3, 4, 5, 6, 7] : [9, 10, 11, 12, 13, 14, 15]).filter(n => on.has(n)); if (!nums.length) nums = [8]; }
     if (prac) nums = [];
-    el.querySelector('.slots').innerHTML = Array.from({ length: 7 }, (_, k) => `<div class="slot">${nums[k] != null ? `<img src="${icons[nums[k]]}" alt="${nums[k]}">` : ''}</div>`).join('');
+    const camo = camoOn();
+    el.querySelector('.slots').innerHTML = Array.from({ length: 7 }, (_, k) => `<div class="slot">${nums[k] != null ? (camo ? '<i class="gball"></i>' : `<img src="${icons[nums[k]]}" alt="${nums[k]}">`) : ''}</div>`).join('');
   });
   const p = game.players[S.turn];
   let t;
   if (prac) t = `Practice · ${S.shots} shots` + (S.bih ? ' · Ball in hand' : '');
   else {
     const who = game.mode === 'local' ? p.name : p.type === 'human' ? 'Your shot' : p.name;
-    const what = S.isBreak ? 'break' : S.bih ? 'ball in hand' : needsEight(S, game.B, S.turn) ? 'call the 8' : S.groups[S.turn] ? S.groups[S.turn] : 'open table';
+    const what = S.isBreak ? 'break' : S.bih ? 'ball in hand' : needsEight(S, game.B, S.turn) ? 'call the 8' : S.groups[S.turn] ? (camoOn() ? '???' : S.groups[S.turn]) : 'open table';
     t = p.type === 'ai' ? `${p.name} is thinking…` : `${who} · ${what}`;
   }
   if (game.match && game.match.bo === 3 && !prac) { const M = game.match, me = game.mode === 'local' ? 0 : game.me; t = `Game ${M.game} (${M.wins[me]}–${M.wins[1 - me]}) · ` + t; }
@@ -2470,7 +2803,7 @@ const cv = $('c');
 function aimAt(w) { const c = game.B[0]; const dx = w.x - c.x, dy = w.y - c.y, l = Math.hypot(dx, dy); if (l > 4) game.aim = { dx: dx / l, dy: dy / l }; }
 cv.addEventListener('pointerdown', e => {
   initAudio(); if (snd.ctx && snd.ctx.state === 'suspended') snd.ctx.resume();
-  if (!isLocalTurn() || game.ghostAnim) return;
+  if (!isLocalTurn() || game.ghostAnim || game.show) return;
   const w = toWorld(e.clientX, e.clientY), c = game.B[0], S = game.S;
   if (game.cardMode) {
     const k = TABLE.pockets.findIndex(p => { const h = holeOf(p); return Math.hypot(w.x - h.x, w.y - h.y) < h.r + 50; });
@@ -2488,7 +2821,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   game.mouse = { x: e.clientX, y: e.clientY };
-  if (!isLocalTurn() || game.ghostAnim) return;
+  if (!isLocalTurn() || game.ghostAnim || game.show) return;
   const w = toWorld(e.clientX, e.clientY), c = game.B[0], S = game.S;
   if (game.drag === 'place') {
     const x = Math.max(-HL + R + 1, Math.min((S.kitchen ? HEAD_X : HL - R - 1), w.x)), y = Math.max(-HW + R + 1, Math.min(HW - R - 1, w.y));
@@ -2551,7 +2884,7 @@ addEventListener('keydown', e => {
 // power slider (touch and mouse)
 const pw = $('power');
 const pwSet = e => { const r = $('pTrack').getBoundingClientRect(), hz = r.width > r.height; game.power = Math.max(0, Math.min(1, hz ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height)); updatePower(); };
-pw.addEventListener('pointerdown', e => { initAudio(); if (!isLocalTurn() || game.ghostAnim) return; pw.setPointerCapture(e.pointerId); game.drag = 'slider'; pwSet(e); });
+pw.addEventListener('pointerdown', e => { initAudio(); if (!isLocalTurn() || game.ghostAnim || game.show) return; pw.setPointerCapture(e.pointerId); game.drag = 'slider'; pwSet(e); });
 pw.addEventListener('pointermove', e => { if (game.drag === 'slider') pwSet(e); });
 pw.addEventListener('pointerup', () => { if (game.drag === 'slider') { game.drag = null; if (game.power > .02 && isLocalTurn()) shoot(shotFromPower()); else { game.power = 0; updatePower(); } } });
 // spin ball
@@ -2664,6 +2997,7 @@ function onlineStart(names, match) {
   S.noCards = !cfg.cards; if (S.noCards) S.hands = [[], []]; else dealStartCards(S);
   const balls = B.map(b => ({ n: b.n, x: b.x, y: b.y }));
   match = match || { bo: cfg.bo3 ? 3 : 1, wins: [0, 0], game: 1 };
+  S.map = pickMap(match && match.game > 1 ? game.lastMap : null);
   NET.send({ t: 'start', balls, S, names, match });
   startGame('online', { balls, S, players, match });
   toast(breaker === 0 ? 'You break' : `${names[1]} breaks`);
