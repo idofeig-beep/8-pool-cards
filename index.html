@@ -165,6 +165,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 body.scary #c,body.scary #hud,body.scary #condBtn,body.scary #power{filter:grayscale(.85) brightness(.72) contrast(1.08)}
 body.scary #hand{filter:grayscale(.5) brightness(.8)}
 #fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:6;pointer-events:none}
+.nextCard{font:800 13px 'Playpen Sans',sans-serif;color:#fff;-webkit-text-stroke:.2em #000;paint-order:stroke fill;text-align:center;opacity:.9;margin-top:4px;white-space:nowrap}
+#hand.row .nextCard{align-self:center;margin:0 0 0 6px}
 #cardWhy{min-height:22px;font:800 17px 'Playpen Sans',sans-serif;color:#ffd21f;-webkit-text-stroke:.18em #000;paint-order:stroke fill;text-align:center}
 </style>
 <div id="hand" class="hidden"></div>
@@ -172,8 +174,8 @@ body.scary #hand{filter:grayscale(.5) brightness(.8)}
 <div id="condView" class="hidden"><div class="condBox" role="dialog" aria-labelledby="condTitle">
   <h2 id="condTitle">How do you get cards?</h2>
   <div class="condRow" style="--tc:#e0249f"><i style="--ic:#ff7ad9">1</i><div><b>Starting card</b><p>Everyone starts the game with <em>1 random card</em>.</p></div></div>
-  <div class="condRow" style="--tc:#0a9fd6"><i style="--ic:#4dd2ff">2</i><div><b>Every second turn</b><p>At the <em>start of every 2nd turn</em> you get, you draw a card. You can use it right away.</p></div></div>
-  <div class="condRow" style="--tc:#22a815"><i style="--ic:#7dff6a">3</i><div><b>Comeback card</b><p>If your opponent pots <em>3 of their balls</em> in one turn, you get a card.</p></div></div>
+  <div class="condRow" style="--tc:#0a9fd6"><i style="--ic:#4dd2ff">2</i><div><b>Every third turn</b><p>At the <em>start of every 3rd turn</em> you get, you draw a card. You can use it right away.</p></div></div>
+  <div class="condRow" style="--tc:#22a815"><i style="--ic:#7dff6a">3</i><div><b>Comeback card</b><p>If your opponent pots <em>3 of their balls</em> in one turn, you get a card. Once per game.</p></div></div>
   <div class="condChips"><span>Max 3 cards</span><span>1 card per turn</span><span>Not on the break</span></div>
   <button class="btn pri" id="condClose">Got it</button>
 </div></div>
@@ -266,7 +268,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big o" data-go="sSkins" id="bSkins">Skins</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 32</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 33</div>
     </div>
     <div class="scr hidden" id="sSkins">
       <div class="skinTop"><button class="btn skinBack" data-go="sMain" aria-label="Back">&#8249;</button><h2>Cues</h2><span></span></div>
@@ -345,8 +347,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
         <h3>Sinking the 8</h3>
         <p>Once your group is cleared, you shoot at the 8 and call a pocket. The called pocket glows; click another pocket to change it. Sink the 8 there to win. You lose if you sink the 8 before your group is cleared, sink it in a different pocket, or scratch while sinking it.</p>
         <h3>Cards</h3>
-        <p>You can hold up to 3 cards; they sit in the slots to the right of the ball tube. Hover to lift one, click it to look at it, press <kbd>Q</kbd> to flip it and read what it does, and <kbd>E</kbd> to use it. One card per turn, not on the break. Your opponent only sees how many cards you hold. <br><b>Getting cards:</b> everyone starts with 1 random card. At the start of every second turn you get, you draw a new card, so you can use it straight away. And if your opponent pots 3 of their balls in one turn, you get a comeback card.</p>
-        <p><b>Net Blocker:</b> pick a pocket. For 3 turns a net covers it, and any ball that would drop in bounces back out.</p>
+        <p>You can hold up to 3 cards; they sit in the slots to the right of the ball tube. Hover to lift one, click it to look at it, press <kbd>Q</kbd> to flip it and read what it does, and <kbd>E</kbd> to use it. One card per turn, not on the break. Your opponent only sees how many cards you hold. <br><b>Getting cards:</b> everyone starts with 1 random card. At the start of every third turn you get, you draw a new card, so you can use it straight away. And the first time your opponent pots 3 of their balls in one turn, you get a comeback card (once per game).</p>
         <p><b>Ghost Cue:</b> for this shot, the first ball you hit passes through all the other balls.</p>
         <p><b>Sabotage:</b> your opponent's next shot comes off several degrees wide.</p>
         <p><b>Camouflage:</b> until your opponent's turn ends, every ball looks the same grey.</p>
@@ -672,7 +673,7 @@ function castRay(B, cx, cy, dx, dy, skip) {
 }
 
 /* ---------- rules (8-ball, WPA-style) ---------- */
-function newRules(breaker) { return { turn: breaker, groups: [null, null], open: true, isBreak: true, bih: true, kitchen: true, winner: -1, reason: '', shots: 0, hands: [['web'], ['web']], webs: [], usedCard: false, visits: breaker ? [0, 1] : [1, 0], run: 0, notes: [] }; }
+function newRules(breaker) { return { turn: breaker, groups: [null, null], open: true, isBreak: true, bih: true, kitchen: true, winner: -1, reason: '', shots: 0, hands: [[], []], webs: [], usedCard: false, visits: breaker ? [0, 1] : [1, 0], run: 0, notes: [] }; }
 function groupLeft(B, g) { return B.filter(b => b.on && groupOf(b.n) === g).length; }
 function needsEight(S, B, p) { const g = S.groups[p]; return !!g && groupLeft(B, g) === 0; }
 function legalTarget(S, B, p, n) {
@@ -1720,11 +1721,6 @@ const NET = {
 /* ================= CARDS: hand, inspect/flip/use, card art ================= */
 const MAX_HAND = 3;
 const CARDS = {
-  web: {
-    name: 'Net Blocker', color: '#8b4dff', turns: 3,
-    desc: 'Pick a pocket. For <em>3 turns</em> no ball can go in there. They <em>bounce back out</em>.',
-    art: () => webArt()
-  },
   ghost: {
     name: 'Ghost Cue', color: '#10b3d4',
     desc: 'Your cue turns into a <em>ghost</em> for this shot. The ball you hit <em>passes through other balls</em>.',
@@ -1868,6 +1864,9 @@ function renderHand() {
   el.classList.remove('hidden');
   const h = game.S.hands[myHandIndex()] || [];
   el.innerHTML = Array.from({ length: MAX_HAND }, (_, i) => { const id = h[i]; return `<div class="cslot">${id ? `<button class="card" data-i="${i}" style="--cc:${CARDS[id].color}" aria-label="${CARDS[id].name}">${cardFront(id, false)}</button>` : ''}</div>`; }).join('');
+  // how long until your next turn card
+  const me = myHandIndex(), v = (game.S.visits || [0, 0])[me] || 0, left = DRAW_EVERY - (v % DRAW_EVERY);
+  if (game.mode !== 'practice') el.insertAdjacentHTML('beforeend', `<div class="nextCard">${h.length >= MAX_HAND ? 'Hand full' : left === 1 ? 'Next card: next turn' : `Next card in ${left} turns`}</div>`);
   el.querySelectorAll('.card').forEach(b => b.addEventListener('click', () => { play('ui', .3); openCard(+b.dataset.i); }));
   updateCardCounts();
 }
@@ -2111,6 +2110,7 @@ function drawShaker(g, x, y, alpha, t) {
 }
 // at the end of each shot: webs wear off with each new turn, and new turns can deal cards
 const CARD_IDS = Object.keys(CARDS);
+const DRAW_EVERY = 3;    // a new card at the start of every 3rd turn you get
 function randCard(S, p) {
   const held = S && p != null ? S.hands[p] : [], last = S && S.lastDraw ? S.lastDraw[p] : null;
   const w = CARD_IDS.map(id => (held.includes(id) ? .35 : 1) * (id === last ? .4 : 1));
@@ -2148,7 +2148,8 @@ function cardsAfterShot(shooter, ev) {
     const g = S.groups[shooter];
     const n = ev.pocketed.filter(x => x.n && x.n !== 8 && (!g || groupOf(x.n) === g)).length;
     const before = S.run || 0; S.run = before + n;
-    for (let k = Math.floor(before / 3); k < Math.floor(S.run / 3); k++) giveCard(S, 1 - shooter, 'comeback');
+    S.cbUsed = S.cbUsed || [false, false];
+    if (before < 3 && S.run >= 3 && !S.cbUsed[1 - shooter]) { S.cbUsed[1 - shooter] = true; giveCard(S, 1 - shooter, 'comeback'); }
   }
   if (S.turn !== shooter && S.winner < 0) newVisit();
 }
@@ -2161,9 +2162,9 @@ function newVisit() {
   if (S.short === prev) S.short = -1;                                // their short turn is over
   if (S.camo >= 0) { if (S.camoOn && S.turn !== S.camo) { S.camo = -1; S.camoOn = false; } else if (!S.camoOn && S.turn === S.camo) S.camoOn = true; }
   S.aim = -1;
-  // every 2nd turn you get, you draw a card at the start of it (max 3), so you can use it right away
+  // every 3rd turn you get, you draw a card at the start of it (max 3), so you can use it right away
   const p = S.turn; S.visits[p] = (S.visits[p] || 0) + 1;
-  if (S.visits[p] % 2 === 0) giveCard(S, p, 'turn');
+  if (S.visits[p] % DRAW_EVERY === 0) giveCard(S, p, 'turn');
 }
 // a rope pocket net stretched over the hole, sagging down into it
 function drawPocketNet(g, cx, cy, r, inner) {
@@ -2626,12 +2627,12 @@ function startGame(mode, opts) {
   else game.B = rackBalls(Math.random);
   game.breaker = opts.breaker ?? (mode === 'ai' ? (game.breaker === 0 && game.S ? 1 : 0) : 0);
   game.S = opts.S || newRules(game.breaker);
-  if (!game.S.hands) Object.assign(game.S, { hands: [['web'], ['web']], webs: [], usedCard: false, visits: [0, 0] });
+  if (!game.S.hands) Object.assign(game.S, { hands: [[], []], webs: [], usedCard: false, visits: [0, 0] });
   if (!opts.S) { game.S.noCards = !cfg.cards; game.S.map = pickMap(opts.nextGame ? game.lastMap : null); }
   game.lastMap = game.S.map;
   if (game.S.noCards) game.S.hands = [[], []];
   else if (!opts.S && mode !== 'practice') dealStartCards(game.S);
-  if (mode === 'practice' && !game.S.noCards) game.S.hands = [['web', 'ghost', 'web'], []];
+  if (mode === 'practice' && !game.S.noCards) game.S.hands = [[randCard(), randCard(), randCard()], []];
   syncWebs(game.S); game.cardMode = null; closeCard();
   game.phase = 'aim'; game.ev = null; game.pending = null; game.cueAnim = null; game.ai = null; game.aiPlan = null; game.remote = null;
   game.aim = { dx: 1, dy: 0 }; game.power = 0; setSpin(0, 0); game.call = null;
@@ -3339,7 +3340,7 @@ $('condBtn').onclick = () => { closeCard(); $('condView').classList.remove('hidd
 $('condClose').onclick = () => $('condView').classList.add('hidden');
 $('condView').addEventListener('pointerdown', e => { if (e.target.id === 'condView') $('condView').classList.add('hidden'); });
 NET.mySkin = cfg.skin;
-window.__G = game; window.ballIcon = ballIcon; window.__dbg = { shoot, shotFromPower }; window.__dbg2 = { toScreen, holes: () => TABLE.pockets.map(holeOf) }; window.__card = k => applyCard(game.S.turn, 'web', k);
+window.__G = game; window.ballIcon = ballIcon; window.__dbg = { shoot, shotFromPower }; window.__dbg2 = { toScreen, holes: () => TABLE.pockets.map(holeOf) }; window.__card = id => applyCard(game.S.turn, id || 'sab');
 
 }
 </script>
