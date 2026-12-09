@@ -250,7 +250,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big b" data-go="sOnline">Play 8 Pool<br>Online</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 25</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 26</div>
     </div>
     <div class="scr hidden" id="sOffline">
       <h2>Play Offline</h2>
@@ -299,7 +299,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <h2>Settings</h2>
       <div class="field hidden"><label>Cloth</label><div class="seg" id="setCloth"></div></div>
       <div class="field"><label for="sens2">Mouse sensitivity</label><input type="range" id="sens2" min="0.2" max="2" step="0.1"></div>
-      <div class="field"><label>Aim line</label><div class="seg" id="setGuide"><button data-v="2">Long</button><button data-v="1">Short</button><button data-v="0">Off</button></div></div>
+      <div class="hidden"><div class="seg" id="setGuide"></div></div>
       <div class="field"><label for="volS">Sound effects</label><input type="range" id="volS" min="0" max="100"></div>
       <button class="back" id="bSetBack">Back</button>
     </div>
@@ -331,6 +331,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
         <p><b>Sabotage:</b> your opponent's next shot comes off several degrees wide.</p>
         <p><b>Camouflage:</b> until your opponent's turn ends, every ball looks the same grey.</p>
         <p><b>Short Turn:</b> on your opponent's next turn, the turn comes back to you after they pot 1 ball.</p>
+        <p><b>Cursor:</b> throw your stick away, pick up any one ball with the hand cursor and drop it anywhere.</p>
         <p><b>Aim Bot:</b> for the rest of your turn your aim line is green and follows the shot all the way.</p>
         <h3>Controls (PC)</h3>
         <ul>
@@ -1383,7 +1384,13 @@ function drawMenuBg() {
     g.restore();
   });
   // the black dividing lines
-  for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(xAt(k, H + 10), H + 10); g.lineTo(xAt(k, yTop + 20), yTop + 20); g.lineWidth = Math.max(5, Math.min(W, H) * .012); g.strokeStyle = "#050505"; g.lineCap = 'butt'; g.stroke(); }
+  // each runs from the bottom up to the top edge of the rail, and stops there
+  const kr = (y1 - y0) / (W + 40);
+  for (let k = 0; k < 2; k++) {
+    const [xb, xt] = split[k], u = (y0 + kr * (xb + 20) - H - 10) / ((yTop - H - 10) - kr * (xt - xb));
+    const ex = xb + (xt - xb) * u, ey = H + 10 + (yTop - H - 10) * u;
+    g.beginPath(); g.moveTo(xb, H + 10); g.lineTo(ex, ey); g.lineWidth = Math.max(5, Math.min(W, H) * .012); g.strokeStyle = '#050505'; g.lineCap = 'butt'; g.stroke();
+  }
   const sh = g.createLinearGradient(0, y0 + rT + cT, 0, y0 + rT + cT + H * .05); sh.addColorStop(0, 'rgba(0,20,50,.45)'); sh.addColorStop(1, 'rgba(0,20,50,0)');
   poly([[-20, y0 + rT + cT], [W + 20, y1 + rT + cT], [W + 20, y1 + rT + cT + H * .05], [-20, y0 + rT + cT + H * .05]], sh);
   // pockets cut into the far rail
@@ -1429,19 +1436,42 @@ function drawMenuProps(g, W, H, vmin) {
   const contact = (x, y, rx, ry, a) => { const sg = g.createRadialGradient(x, y, 0, x, y, rx); sg.addColorStop(0, `rgba(0,6,18,${a})`); sg.addColorStop(.6, `rgba(0,6,18,${a * .5})`); sg.addColorStop(1, 'rgba(0,6,18,0)'); g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = sg; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore(); };
   const flat = (x, y, rot, persp) => { g.translate(x, y); g.scale(1, persp); g.rotate(rot); };   // lie an object flat on the table plane
 
-  // ---- industrial lamp: enamel shade, warm bulb, dust in the light ----
-  { const lx = W * .5, ly = H * .075, ls = vmin * .075;
-    const cone = g.createLinearGradient(0, ly, 0, H * .75); cone.addColorStop(0, 'rgba(255,236,190,.22)'); cone.addColorStop(1, 'rgba(255,220,160,0)');
-    g.fillStyle = cone; g.beginPath(); g.moveTo(lx - ls * .9, ly + ls * .25); g.lineTo(lx + ls * .9, ly + ls * .25); g.lineTo(lx + W * .32, H * .78); g.lineTo(lx - W * .32, H * .78); g.closePath(); g.fill();
-    for (let k = 0; k < 70; k++) { const t = rnd(), sx = (rnd() - .5) * (ls * 1.6 + t * W * .6); g.fillStyle = `rgba(255,240,210,${.08 + rnd() * .22})`; g.beginPath(); g.arc(lx + sx, ly + ls * .4 + t * H * .6, .6 + rnd() * 1.4, 0, Math.PI * 2); g.fill(); }
-    g.strokeStyle = '#120804'; g.lineWidth = Math.max(2, ls * .06); g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx, ly - ls * .42); g.stroke();
-    g.fillStyle = '#2a2723'; g.fillRect(lx - ls * .09, ly - ls * .5, ls * .18, ls * .14);
-    const sh = g.createLinearGradient(lx - ls, 0, lx + ls, 0); sh.addColorStop(0, '#0d1411'); sh.addColorStop(.3, '#2e3d35'); sh.addColorStop(.42, '#6f8277'); sh.addColorStop(.55, '#33443a'); sh.addColorStop(1, '#0a0f0c');
-    g.fillStyle = sh; g.beginPath(); g.moveTo(lx - ls * .2, ly - ls * .38); g.lineTo(lx + ls * .2, ly - ls * .38); g.quadraticCurveTo(lx + ls * .5, ly - ls * .1, lx + ls, ly + ls * .24); g.lineTo(lx - ls, ly + ls * .24); g.quadraticCurveTo(lx - ls * .5, ly - ls * .1, lx - ls * .2, ly - ls * .38); g.closePath(); g.fill();
-    for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(110,60,25,${.25 + rnd() * .3})`; g.beginPath(); g.ellipse(lx + (rnd() - .5) * ls * 1.3, ly + rnd() * ls * .2, ls * (.03 + rnd() * .06), ls * .02, 0, 0, Math.PI * 2); g.fill(); }
-    g.strokeStyle = 'rgba(210,225,215,.55)'; g.lineWidth = ls * .03; g.beginPath(); g.moveTo(lx - ls, ly + ls * .24); g.lineTo(lx + ls, ly + ls * .24); g.stroke();
-    const bulb = g.createRadialGradient(lx, ly + ls * .26, 0, lx, ly + ls * .26, ls * .55); bulb.addColorStop(0, '#fffaf0'); bulb.addColorStop(.35, 'rgba(255,230,170,.9)'); bulb.addColorStop(1, 'rgba(255,190,90,0)');
-    g.fillStyle = bulb; g.beginPath(); g.ellipse(lx, ly + ls * .27, ls * .55, ls * .2, 0, 0, Math.PI * 2); g.fill(); }
+  // ---- pendant lamp: domed enamel shade with a metal lip; the light starts under the rim ----
+  { const lx = W * .5, ly = H * .075, ls = vmin * .08, rimY = ly + ls * .24, rx = ls, ryR = ls * .17;
+    // light cone and halo, kept below the rim so nothing glows over the shade
+    g.save(); g.beginPath(); g.rect(0, rimY, W, H); g.clip();
+    const cone = g.createLinearGradient(0, rimY, 0, H * .8); cone.addColorStop(0, 'rgba(255,238,195,.28)'); cone.addColorStop(.4, 'rgba(255,228,175,.1)'); cone.addColorStop(1, 'rgba(255,220,160,0)');
+    g.fillStyle = cone; g.beginPath(); g.moveTo(lx - rx * .92, rimY); g.lineTo(lx + rx * .92, rimY); g.lineTo(lx + W * .3, H * .8); g.lineTo(lx - W * .3, H * .8); g.closePath(); g.fill();
+    const halo = g.createRadialGradient(lx, rimY, 0, lx, rimY, ls * 2.2); halo.addColorStop(0, 'rgba(255,240,205,.55)'); halo.addColorStop(.35, 'rgba(255,215,140,.18)'); halo.addColorStop(1, 'rgba(255,200,120,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(lx, rimY, ls * 2.2, 0, Math.PI * 2); g.fill();
+    for (let k = 0; k < 70; k++) { const t = rnd(), sx = (rnd() - .5) * (ls * 1.6 + t * W * .55); g.fillStyle = `rgba(255,240,210,${.08 + rnd() * .2})`; g.beginPath(); g.arc(lx + sx, rimY + ls * .2 + t * H * .6, .6 + rnd() * 1.3, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+    // cord and fitting
+    g.strokeStyle = '#141010'; g.lineWidth = Math.max(2, ls * .045); g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx, ly - ls * .5); g.stroke();
+    const fit = g.createLinearGradient(lx - ls * .12, 0, lx + ls * .12, 0); fit.addColorStop(0, '#3b3328'); fit.addColorStop(.4, '#c9b27a'); fit.addColorStop(1, '#2c251c');
+    g.fillStyle = fit; g.beginPath(); g.roundRect(lx - ls * .1, ly - ls * .56, ls * .2, ls * .16, ls * .03); g.fill();
+    // shade: a dome that flares out to the rim
+    const sh = g.createLinearGradient(lx - rx, 0, lx + rx, 0);
+    sh.addColorStop(0, '#08120d'); sh.addColorStop(.22, '#1d3a2b'); sh.addColorStop(.38, '#4f7d65'); sh.addColorStop(.46, '#a9cbb6'); sh.addColorStop(.54, '#3f6a54'); sh.addColorStop(.8, '#16291f'); sh.addColorStop(1, '#050a07');
+    g.fillStyle = sh; g.beginPath();
+    g.moveTo(lx - ls * .16, ly - ls * .42);
+    g.bezierCurveTo(lx - ls * .34, ly - ls * .36, lx - ls * .55, ly - ls * .1, lx - rx, rimY);
+    g.ellipse(lx, rimY, rx, ryR, 0, Math.PI, 0, true);
+    g.bezierCurveTo(lx + ls * .55, ly - ls * .1, lx + ls * .34, ly - ls * .36, lx + ls * .16, ly - ls * .42);
+    g.closePath(); g.fill();
+    const top = g.createRadialGradient(lx - ls * .05, ly - ls * .44, 0, lx, ly - ls * .42, ls * .2); top.addColorStop(0, '#9fc2ad'); top.addColorStop(1, '#22402f');
+    g.fillStyle = top; g.beginPath(); g.ellipse(lx, ly - ls * .42, ls * .16, ls * .05, 0, 0, Math.PI * 2); g.fill();
+    // the lit inside of the shade, seen just below the rim, with the bulb in it
+    g.save(); g.beginPath(); g.ellipse(lx, rimY, rx * .94, ryR * .82, 0, 0, Math.PI * 2); g.clip();
+    const inside = g.createRadialGradient(lx, rimY - ryR * .2, 0, lx, rimY, rx); inside.addColorStop(0, '#fffdf4'); inside.addColorStop(.25, '#ffe9b4'); inside.addColorStop(.6, '#e9b76a'); inside.addColorStop(1, '#8a5a24');
+    g.fillStyle = inside; g.fillRect(lx - rx, rimY - ryR, rx * 2, ryR * 2);
+    const bulb = g.createRadialGradient(lx, rimY - ryR * .25, 0, lx, rimY - ryR * .25, ls * .22); bulb.addColorStop(0, '#ffffff'); bulb.addColorStop(.5, 'rgba(255,250,230,.9)'); bulb.addColorStop(1, 'rgba(255,240,200,0)');
+    g.fillStyle = bulb; g.beginPath(); g.arc(lx, rimY - ryR * .25, ls * .22, 0, Math.PI * 2); g.fill();
+    g.restore();
+    // metal lip around the rim
+    const lip = g.createLinearGradient(lx - rx, 0, lx + rx, 0); lip.addColorStop(0, '#5a4a2c'); lip.addColorStop(.45, '#f1dc9e'); lip.addColorStop(.6, '#b89a55'); lip.addColorStop(1, '#4a3b20');
+    g.strokeStyle = lip; g.lineWidth = Math.max(2, ls * .05); g.beginPath(); g.ellipse(lx, rimY, rx, ryR, 0, 0, Math.PI * 2); g.stroke();
+  }
 
 }
 
@@ -1642,6 +1672,11 @@ const CARDS = {
     desc: 'Shock the table. On your opponent\'s next turn, <em>after 1 ball</em> the turn <em>comes back to you</em>.',
     art: () => shortArt()
   },
+  cursor: {
+    name: 'Cursor', color: '#dfe6ee',
+    desc: 'Throw your stick away. Grab <em>any one ball</em> with the hand cursor and <em>drop it anywhere</em>.',
+    art: () => cursorArt()
+  },
   aim: {
     name: 'Aim Bot', color: '#1fbf55',
     desc: 'Fit a neon tip. For this turn your aim line is <em>green</em> and goes <em>all the way</em>.',
@@ -1720,6 +1755,15 @@ function aimArt() {
     <path d="M100 104 l8 -8" stroke-width="16"/>
     <path d="M30 120 l10 6 M40 104 l12 2" stroke-width="4"/>`);
 }
+function cursorArt() {
+  // a pointing-hand cursor holding up a ball, in dark ink so it reads on the white card
+  return `<g fill="none" stroke="#1d2733" stroke-linecap="round" stroke-linejoin="round" filter="url(#chalk)">
+    <circle cx="128" cy="58" r="26" stroke-width="7"/><path d="M118 50 q6 -8 14 -2" stroke-width="4"/>
+    <path d="M78 176 L70 120 Q66 104 78 104 Q88 104 90 118 L92 60 Q92 46 104 46 Q116 46 116 60 L116 104 L118 96 Q120 86 130 88 Q140 90 138 102 L140 96 Q142 88 152 90 Q160 92 158 106 L158 140 Q156 166 140 176 Z" stroke-width="7" fill="#ffffff"/>
+    <path d="M116 104 v18 M138 102 v20" stroke-width="4"/>
+    <path d="M40 36 l12 10 M30 64 h16 M44 92 l12 -8" stroke-width="5"/>
+  </g>`;
+}
 function cardSVG(id) {
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><filter id="chalk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs>${CARDS[id].art()}</svg>`;
 }
@@ -1795,12 +1839,12 @@ function useViewedCard() {
 // apply a card for player p (called locally, by the AI, and when the opponent's message arrives)
 function applyCard(p, id, arg, fromNet) {
   const S = game.S, h = S.hands[p], i = h.indexOf(id);
-  if (i < 0) return false;
+  if (i < 0 && !fromNet) return false;
   // where the card flies from: your own slot, or the face-down card under the other player's picture
   const fromHand = p === myHandIndex() && game.mode !== 'practice' || game.mode === 'practice';
   const srcEl = fromHand ? document.querySelector(`#hand .card[data-i="${i}"]`) : ($('bk' + p) && $('bk' + p).lastElementChild) || $('a' + p);
   const src = srcEl ? srcEl.getBoundingClientRect() : null;
-  h.splice(i, 1); S.usedCard = true;
+  if (i >= 0) h.splice(i, 1); S.usedCard = true;
   if (id === 'web') { S.webs = S.webs.filter(w => w.k !== arg); S.webs.push({ k: arg, turns: CARDS.web.turns }); syncWebs(S); }
   if (id === 'ghost') S.ghost = true;
   if (id === 'sab') S.sab = 1 - p;                                   // their next shot goes wide
@@ -1861,7 +1905,7 @@ function fxKick() { if (!FX.raf) { FX.last = 0; FX.raf = requestAnimationFrame(f
 function playCardFx(id, k, src, faceDown, who) {
   const T0 = performance.now(), FLY = 380, REST = 420, DIS = 900;
   if (id === 'web') FX.netAt[k] = T0 + FLY + REST + DIS * .75;
-  FX.busyUntil = T0 + FLY + REST + DIS + (id === 'ghost' ? GH.TOTAL * 1000 + 100 : SHOW_T[id] ? SHOW_T[id] * 1000 + 100 : 300);
+  FX.busyUntil = T0 + FLY + REST + DIS + (id === 'ghost' ? GH.TOTAL * 1000 + 100 : id === 'cursor' ? SHOW_T.cursorThrow * 1000 + 100 : SHOW_T[id] ? SHOW_T[id] * 1000 + 100 : 300);
   if (id === 'camo') FX.camoAt = T0 + FLY + REST + DIS + 520;   // the balls go grey while the curtain is shut
   // it lands in the middle of the table
   const land = toScreen(0, 0);
@@ -1911,7 +1955,7 @@ function playCardFx(id, k, src, faceDown, who) {
     el.style.maskImage = el.style.webkitMaskImage = url; el.style.maskSize = el.style.webkitMaskSize = '100% 100%';
     fxKick();
     if (t < 1) requestAnimationFrame(step);
-    else { el.remove(); if (id === 'ghost') startGhostAnim(who); else if (SHOW_T[id]) startShow(id, who); }
+    else { el.remove(); if (id === 'ghost') startGhostAnim(who); else if (id === 'cursor') startShow('cursorThrow', who); else if (SHOW_T[id]) startShow(id, who); }
   };
   requestAnimationFrame(step);
   if (id === 'web') setTimeout(() => play('web', 1, 1), FX.netAt[k] - T0);
@@ -2121,7 +2165,7 @@ function aiMaybeUseCard() {
   if (game.S.noCards) return;
   const S = game.S, me = S.turn, op = 1 - me;
   if (S.isBreak || S.usedCard) return;
-  const extra = ['ghost', 'sab', 'camo', 'short', 'aim'].filter(id => S.hands[me].includes(id));
+  const extra = ['ghost', 'sab', 'camo', 'short', 'aim', 'cursor'].filter(id => S.hands[me].includes(id));
   if (extra.length && Math.random() < .35) return applyCard(me, extra[(Math.random() * extra.length) | 0]);
   if (!S.hands[me].includes('web')) return;
   if (Math.random() < .35) return; // doesn't always use it straight away
@@ -2140,7 +2184,7 @@ function aiMaybeUseCard() {
    and your opponent at the far (top) rail, so what they do happens in front of them, over there.
    Shows are drawn in near-side coordinates and turned 180° for the far side. */
 function sideOf(p) { return game.mode === 'local' || game.mode === 'practice' ? 1 : (p === game.me ? 1 : -1); }
-const SHOW_T = { sab: 3.3, camo: 1.9, short: 2.9, aim: 3.7 };
+const SHOW_T = { sab: 3.3, camo: 1.9, short: 2.9, aim: 3.7, cursorThrow: 1.4, cursorBack: 1 };
 function startShow(kind, p) { game.show = { kind, p, s: sideOf(kind === 'sab' ? 1 - p : p), t0: performance.now(), last: 0, parts: [], f: {} }; }
 const lerp = (a, b, k) => a + (b - a) * k;
 const RAIL_Y = () => HW + CUSH_W + RAIL_W * .52;
@@ -2199,7 +2243,7 @@ function drawParts(g, A, dt, grav) {
 function drawShow(g, c, aim) {
   const A = game.show; if (!A) return false;
   const now = performance.now(), t = (now - A.t0) / 1000, dt = Math.min(.05, A.last ? (now - A.last) / 1000 : 0); A.last = now;
-  if (t >= SHOW_T[A.kind]) { game.show = null; return false; }
+  if (t >= SHOW_T[A.kind]) { game.show = null; if (A.kind === 'cursorThrow') beginCursor(A.p); return false; }
   g.save(); g.scale(A.s, A.s);
   const ry = RAIL_Y();
   let usesStick = false;
@@ -2288,6 +2332,30 @@ function drawShow(g, c, aim) {
       g.lineWidth = 8; g.strokeStyle = `rgba(255,255,255,${.9 * (1 - u)})`; g.beginPath(); g.arc(0, 30, rr * .93, 0, Math.PI * 2); g.stroke();
     }
     drawParts(g, A, dt, 0);
+  } else if (A.kind === 'cursorThrow' || A.kind === 'cursorBack') {
+    // the stick is flung up toward the light (it grows as it rises toward you, spinning, and fades into a golden glow),
+    // and later drops back down into your hands
+    usesStick = A.p === game.S.turn;
+    const tipD = R + 16, f = A.s, back = A.kind === 'cursorBack';
+    const u = back ? 1 - ease(Math.min(1, t / .9)) : ease(Math.min(1, t / 1.15));
+    const ax = f * (c.x - aim.dx * tipD), ay = f * (c.y - aim.dy * tipD), ang0 = Math.atan2(aim.dy, aim.dx) + (f < 0 ? Math.PI : 0);
+    const mx = ax - Math.cos(ang0) * 700, my = ay - Math.sin(ang0) * 700;         // the middle of the stick
+    const sc = 1 + u * 2.2, rot = ang0 + u * (back ? -7 : 9), alpha = 1 - Math.max(0, u - .55) / .45;
+    // a beam of golden light from above
+    const beamA = back ? Math.min(1, (1 - t / 1) * 1.4) : Math.min(1, t / .5) * (1 - Math.max(0, t - 1.1) / .3);
+    if (beamA > 0) {
+      const bx = mx, by = my - 120 * u;
+      const bg2 = g.createRadialGradient(bx, by, 0, bx, by, 900); bg2.addColorStop(0, `rgba(255,236,170,${.55 * beamA})`); bg2.addColorStop(.4, `rgba(255,214,120,${.2 * beamA})`); bg2.addColorStop(1, 'rgba(255,200,90,0)');
+      g.fillStyle = bg2; g.beginPath(); g.arc(bx, by, 900, 0, Math.PI * 2); g.fill();
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + t * 1.5; g.strokeStyle = `rgba(255,240,200,${.25 * beamA})`; g.lineWidth = 40; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(a) * 1100, by + Math.sin(a) * 1100); g.stroke(); }
+    }
+    if (alpha > 0) {
+      g.save(); g.globalAlpha = alpha; g.translate(mx, my - 260 * u); g.scale(sc, sc);
+      drawCue(g, Math.cos(rot) * (700 + R + 10), Math.sin(rot) * (700 + R + 10), Math.cos(rot), Math.sin(rot), 0, 1, { lift: Math.min(1, u * 2) });
+      g.restore();
+    }
+    if (!A.f.w) { A.f.w = 1; play('gutter', .5, back ? .6 : .8); if (!back) play('web', .6, 1.8); }
+    if (back && t > .85 && !A.f.c) { A.f.c = 1; play('click', .5, .9); }
   } else if (A.kind === 'aim') {
     // your stick goes to your rail, a hand twists the tip off like a bottle cap and screws on a neon one
     usesStick = A.p === game.S.turn;
@@ -2334,12 +2402,123 @@ function showJiggle(b) {
   const a = (1 - t / .6) * 9; return [Math.sin(t * 90 + b.n * 7) * a, Math.cos(t * 80 + b.n * 3) * a];
 }
 
+/* ---------- Cursor card: pick up any one ball with the hand cursor and drop it anywhere ---------- */
+const LIFT_Z = 260;
+function beginCursor(p) {
+  const pl = game.players[p];
+  game.cursorMode = { p, held: null, done: false, remote: pl.type === 'remote', ai: pl.type === 'ai' };
+  if (game.cursorMode.ai) aiCursorMove(p);
+  else if (!game.cursorMode.remote) toast('Pick up any ball and drop it where you want');
+  cursorCss();
+}
+function cursorCss() {
+  const M = game.cursorMode, mine = M && !M.remote && !M.ai && !M.done;
+  document.getElementById('c').style.cursor = mine ? (M.held ? 'grabbing' : 'grab') : '';
+}
+const clampX = x => Math.max(-HL + R + 2, Math.min(HL - R - 2, x)), clampY = y => Math.max(-HW + R + 2, Math.min(HW - R - 2, y));
+function ballAt(w) { let best = null, bd = (R * 1.35) ** 2; for (const b of game.B) { if (!b.on) continue; const d = (b.x - w.x) ** 2 + (b.y - w.y) ** 2; if (d < bd) { bd = d; best = b; } } return best; }
+// nearest spot to (x, y) on the cloth that touches no other ball and is clear of the pockets
+function nearestFree(x, y, self) {
+  const ok = (px, py) => Math.abs(px) <= HL - R - 2 && Math.abs(py) <= HW - R - 2 &&
+    game.B.every(b => b === self || !b.on || (b.x - px) ** 2 + (b.y - py) ** 2 > 4.3 * R * R) &&
+    TABLE.pockets.every(p => (p.x - px) ** 2 + (p.y - py) ** 2 > (p.r + R * 1.1) ** 2);
+  x = clampX(x); y = clampY(y);
+  if (ok(x, y)) return { x, y };
+  for (let r = 6; r < 1400; r += 6) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; if (ok(px, py)) return { x: px, y: py }; }
+  return { x, y };
+}
+function cursorDown(w) {
+  const M = game.cursorMode; if (!M || M.held || M.done || M.remote || M.ai) return;
+  const b = ballAt(w); if (!b) return;
+  M.held = { b }; play('click', .35, 1.5); cursorCss();
+}
+function cursorMoveTo(w) {
+  const M = game.cursorMode; if (!M || M.remote || M.ai || M.done) return;
+  if (!M.held) {     // just moving the hand around: let the other player see where it is
+    if (game.mode === 'online' && (!M.sent || performance.now() - M.sent > 70)) { M.sent = performance.now(); NET.send({ t: 'cpos', x: w.x, y: w.y }); }
+    return;
+  }
+  const b = M.held.b; b.x = clampX(w.x); b.y = clampY(w.y); b.dirty = true;
+  if (game.mode === 'online' && (!M.sent || performance.now() - M.sent > 70)) { M.sent = performance.now(); NET.send({ t: 'chold', n: b.n, x: b.x, y: b.y }); }
+}
+function cursorUp() {
+  const M = game.cursorMode; if (!M || !M.held || M.remote || M.ai) return;
+  const b = M.held.b, sp = nearestFree(b.x, b.y, b);
+  if (game.mode === 'online') NET.send({ t: 'cdrop', n: b.n, x: sp.x, y: sp.y });
+  dropBall(b, sp.x, sp.y);
+}
+function dropBall(b, x, y) {
+  const M = game.cursorMode; if (!M) return;
+  b.x = x; b.y = y; b.dirty = true; M.held = null; M.done = true; M.drop = { b, t0: performance.now(), z0: Math.max(b.z || 0, 40) };
+  cursorCss();
+}
+// the other player's hand: follows their messages
+function remoteHold(n, x, y) { const M = game.cursorMode; if (!M || M.done) return; const b = game.B.find(q => q.n === n); if (!b) return; if (!M.held) play('click', .35, 1.5); M.held = { b }; b.x = x; b.y = y; b.dirty = true; M.ptr = { x, y }; }
+function remotePos(x, y) { const M = game.cursorMode; if (M && !M.done && !M.held) M.ptr = { x, y }; }
+function remoteDrop(n, x, y) { const M = game.cursorMode; if (!M) return; const b = game.B.find(q => q.n === n); if (b) dropBall(b, x, y); }
+// the computer's hand: lifts one of its balls and sets it down near a pocket
+function aiCursorMove(p) {
+  const S = game.S, mine = game.B.filter(b => b.on && b.n && b.n !== 8 && (!S.groups[p] || groupOf(b.n) === S.groups[p]));
+  const b = mine[(Math.random() * mine.length) | 0] || game.B.find(q => q.on && q.n);
+  if (!b) { game.cursorMode = null; return; }
+  const pk = TABLE.pockets[(Math.random() * 6) | 0]; let dx = pk.mx - pk.x, dy = pk.my - pk.y; const l = Math.hypot(dx, dy); dx /= l; dy /= l;
+  const to = nearestFree(pk.mx + dx * R * 2.4, pk.my + dy * R * 2.4, b);
+  game.cursorMode.auto = { b, fx: b.x, fy: b.y, to, t0: performance.now() + 500 };
+}
+function cursorTick(dt) {
+  const M = game.cursorMode; if (!M) return;
+  const now = performance.now();
+  if (M.auto && !M.done) {
+    const A = M.auto, t = (now - A.t0) / 1000;
+    if (t <= 0) { const k = Math.min(1, (t + .5) / .45); M.ptr = { x: lerp(A.b.x + 400, A.b.x, ease(k)), y: lerp(A.b.y + 300, A.b.y, ease(k)) }; }
+    if (t > 0) {
+      M.held = { b: A.b };
+      const u = Math.max(0, Math.min(1, (t - .35) / .8)), e = ease(u);
+      A.b.x = lerp(A.fx, A.to.x, e); A.b.y = lerp(A.fy, A.to.y, e); A.b.dirty = true; M.ptr = { x: A.b.x, y: A.b.y };
+      if (u >= 1) dropBall(A.b, A.to.x, A.to.y);
+    }
+  }
+  if (M.held) { const b = M.held.b; b.z = (b.z || 0) + (LIFT_Z - (b.z || 0)) * Math.min(1, dt * 9); }
+  if (M.drop) {
+    const D = M.drop, t = (now - D.t0) / 1000, b = D.b;
+    if (t < .26) b.z = D.z0 * (1 - t / .26) ** 2;
+    else if (t < .46) { if (!D.l1) { D.l1 = 1; play('rail1', .5, 1.3); play('click', .5, .8); } b.z = 36 * Math.sin(Math.PI * (t - .26) / .2); }
+    else { if (!D.l2) { D.l2 = 1; play('click', .25, .9); } b.z = 0; const p = M.p; game.cursorMode = null; cursorCss(); startShow('cursorBack', p); }
+  }
+}
+// hover ring and the drop point while you carry a ball
+// a hand pointer drawn on the table, for the other player's (or the computer's) hand
+function drawHandCursor(g, x, y, closed) {
+  const k = 1 / view.sc;                                   // stay the same size on screen
+  g.save(); g.translate(x, y); g.scale(k * 1.6, k * 1.6); g.translate(-8, -4);
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(12, 26, 13, 6, 0, 0, Math.PI * 2); g.fill();
+  g.lineJoin = 'round'; g.lineWidth = 1.6; g.strokeStyle = '#111'; g.fillStyle = '#fff';
+  const finger = (fx, top) => { g.beginPath(); g.roundRect(fx, top, 4.4, 14 - top + 2, 2.2); g.fill(); g.stroke(); };
+  if (closed) { for (const fx of [2, 6.4, 10.8, 15.2]) finger(fx, 3); }
+  else { finger(2, -2); finger(6.4, -5); finger(10.8, -4); finger(15.2, -1); }
+  g.beginPath(); g.moveTo(1, 10); g.lineTo(20, 10); g.lineTo(20, 18); g.quadraticCurveTo(20, 25, 13, 25); g.lineTo(8, 25); g.quadraticCurveTo(1, 25, 1, 18); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(1, 16); g.quadraticCurveTo(-4, 12, -2, 8); g.quadraticCurveTo(1, 7, 3, 12); g.fill(); g.stroke();
+  g.restore();
+}
+function drawCursorHints(g) {
+  const M = game.cursorMode; if (!M || M.done) return;
+  if ((M.remote || M.ai) && M.ptr) drawHandCursor(g, M.ptr.x, M.ptr.y - (M.held ? LIFT_Z * .25 : 0), !!M.held);
+  const px = 1 / view.sc, pulse = .5 + .5 * Math.sin(performance.now() / 160);
+  if (M.held) {
+    const b = M.held.b, sp = nearestFree(b.x, b.y, b);
+    g.setLineDash([10 * px, 8 * px]); g.lineWidth = 2.5 * px; g.strokeStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(sp.x, sp.y, R, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  } else if (!M.remote && !M.ai && game.mouse) {
+    const b = ballAt(toWorld(game.mouse.x, game.mouse.y));
+    if (b) { g.lineWidth = 3 * px; g.strokeStyle = `rgba(255,255,255,${.5 + .4 * pulse})`; g.beginPath(); g.arc(b.x, b.y, R + 8 + pulse * 3, 0, Math.PI * 2); g.stroke(); }
+  }
+}
+
 /* ================= APP: game flow, input, HUD, online ================= */
 const $ = id => document.getElementById(id);
 const GH_URL = 'https://idofeig-beep.github.io/8-pool-cards/';
 const TURN_T = 20;
 const store = { get(k, d) { try { const v = localStorage.getItem('cp_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('cp_' + k, JSON.stringify(v)); } catch (e) { } } };
-const cfg = { cloth: CLOTHS[store.get('cloth', 'blue')] ? store.get('cloth', 'blue') : 'blue', guide: store.get('guide', 2), vs: store.get('vs', 80), vm: store.get('vm', 30), on: store.get('on', true), name: store.get('name', ''), sens: store.get('sens', 1), cards: store.get('cards', true), bo3: store.get('bo3', false) };
+const cfg = { cloth: CLOTHS[store.get('cloth', 'blue')] ? store.get('cloth', 'blue') : 'blue', guide: 2 /* the aim line is always on */, vs: store.get('vs', 80), vm: store.get('vm', 30), on: store.get('on', true), name: store.get('name', ''), sens: store.get('sens', 1), cards: store.get('cards', true), bo3: store.get('bo3', false) };
 snd.vs = cfg.vs / 100; snd.vm = cfg.vm / 100; snd.on = cfg.on;
 
 const game = {
@@ -2358,7 +2537,7 @@ function startGame(mode, opts) {
   // best-of-3: keep the running score when going on to the next game, otherwise start a new match
   if (opts.match) game.match = opts.match;
   else if (!opts.nextGame || !game.match) game.match = { bo: cfg.bo3 && mode !== 'practice' ? 3 : 1, wins: [0, 0], game: 1 };
-  FX.grainTo = 0; scaryN = 0; document.body.classList.remove('scary'); game.ghostAnim = null; game.show = null; FX.camoAt = 0;
+  FX.grainTo = 0; scaryN = 0; document.body.classList.remove('scary'); game.ghostAnim = null; game.show = null; FX.camoAt = 0; game.cursorMode = null; if (typeof cursorCss === 'function') cursorCss();
   const myName = cfg.name || 'You';
   if (mode === 'ai') game.players = [{ name: myName === 'You' ? 'You' : myName, type: 'human' }, { name: ['Rookie', 'Hustler', 'Shark'][game.aiLevel], type: 'ai' }];
   else if (mode === 'local') game.players = [{ name: 'Player 1', type: 'human' }, { name: 'Player 2', type: 'human' }];
@@ -2405,6 +2584,7 @@ function beginTurn(first) {
 }
 function shoot(shot, remote) {
   const S = game.S;
+  if (!remote && (game.show || game.ghostAnim || game.cursorMode)) return;
   if (S.isBreak && !remote) shot = { ...shot, V: shot.V * .93 };
   if (S.sab >= 0 && S.sab === S.turn) {
     // sawn-off stick: the shot comes off several degrees wide, with an unsure strike (the shooter's own screen
@@ -2509,6 +2689,7 @@ function endGame() {
 /* ---------- AI driver ---------- */
 function runAI(dt) {
   if (game.phase !== 'aim' || !cur() || cur().type !== 'ai') return;
+  if (game.show || game.ghostAnim || game.cursorMode) return;
   if (game.aiDelay > 0) { game.aiDelay -= dt * (game.speed || 1); return; }
   if (!game.aiPlan) {
     if (!game.ai && !game.aiCardTried) { game.aiCardTried = true; if (aiMaybeUseCard()) { game.aiDelay = Math.max(game.aiDelay || 0, ((FX.busyUntil || 0) - performance.now()) / 1000 + .5); return; } }
@@ -2562,9 +2743,10 @@ function update(dt) {
   }
   stepTray(dt);
   if (game.cueAnim) { game.cueAnim.t += dt; if (game.cueAnim.t > .6) game.cueAnim = null; }
+  cursorTick(dt);
   runAI(dt);
   if (game.mode === 'online' && game.phase === 'aim') {
-    game.turnLeft -= dt;
+    if (!(game.show || game.ghostAnim || (FX.busyUntil || 0) > performance.now())) game.turnLeft -= dt;
     if (NET.host && game.turnLeft <= 0) {
       const S = game.S; S.turn = 1 - S.turn; S.bih = true; S.kitchen = false; S.isBreak = false; newVisit();
       const res = { msgs: ['Time ran out'], foul: null, shooter: 1 - S.turn, timeout: true };
@@ -2600,7 +2782,7 @@ function render() {
   let aim = game.aim, power = game.power, call = game.call;
   if (cur() && cur().type === 'remote' && game.remote) { aim = game.remote; power = game.remote.p || 0; call = game.remote.call; }
   // card shows that use the shooter's own stick replace the normal aiming cue while they run
-  const stickBusy = (game.ghostAnim && c.on ? drawGhostAnim(g, c, aim) : false) || (game.show && game.show.kind === 'aim' && game.show.p === S.turn);
+  const stickBusy = (game.ghostAnim && c.on ? drawGhostAnim(g, c, aim) : false) || (game.show && ['aim', 'cursorThrow', 'cursorBack'].includes(game.show.kind) && game.show.p === S.turn) || !!game.cursorMode;
   if (showAim && c.on && !stickBusy) {
     if (game.drag !== 'place') drawGuide(g, c, aim, call);
     drawCue(g, c.x, c.y, aim.dx, aim.dy, 6 + power * 240, 1);
@@ -2610,6 +2792,7 @@ function render() {
     drawCue(g, a.x, a.y, a.dx, a.dy, pull + Math.max(0, (a.t - .15)) * 260, Math.max(0, 1 - Math.max(0, a.t - .2) / .4));
   }
   if (game.show) drawShow(g, c, aim);
+  drawCursorHints(g);
 }
 // ball-return tube: pocketed balls roll in from the rail, along the top, then down to the stack
 const TUBE = (() => {
@@ -2804,6 +2987,7 @@ function aimAt(w) { const c = game.B[0]; const dx = w.x - c.x, dy = w.y - c.y, l
 cv.addEventListener('pointerdown', e => {
   initAudio(); if (snd.ctx && snd.ctx.state === 'suspended') snd.ctx.resume();
   if (!isLocalTurn() || game.ghostAnim || game.show) return;
+  if (game.cursorMode) { cursorDown(toWorld(e.clientX, e.clientY)); try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
   const w = toWorld(e.clientX, e.clientY), c = game.B[0], S = game.S;
   if (game.cardMode) {
     const k = TABLE.pockets.findIndex(p => { const h = holeOf(p); return Math.hypot(w.x - h.x, w.y - h.y) < h.r + 50; });
@@ -2823,6 +3007,7 @@ cv.addEventListener('pointermove', e => {
   game.mouse = { x: e.clientX, y: e.clientY };
   if (!isLocalTurn() || game.ghostAnim || game.show) return;
   const w = toWorld(e.clientX, e.clientY), c = game.B[0], S = game.S;
+  if (game.cursorMode) { cursorMoveTo(w); return; }
   if (game.drag === 'place') {
     const x = Math.max(-HL + R + 1, Math.min((S.kitchen ? HEAD_X : HL - R - 1), w.x)), y = Math.max(-HW + R + 1, Math.min(HW - R - 1, w.y));
     c.x = x; c.y = y; c.dirty = true; game.placeOk = cueSpotValid(game.B, x, y, S.kitchen);
@@ -2856,6 +3041,7 @@ cv.addEventListener('pointermove', e => {
   }
 });
 const endDrag = e => {
+  if (game.cursorMode && game.cursorMode.held) { cursorUp(); return; }
   if (game.drag === 'aimtouch' && game.touch && game.touch.moved < 10 && isLocalTurn()) aimAt(toWorld(e.clientX, e.clientY));
   if (game.drag === 'pull') { if (game.power > .02 && isLocalTurn()) shoot(shotFromPower()); else { game.power = 0; updatePower(); } }
   if (game.drag === 'place') { const c = game.B[0]; if (!game.placeOk && game.lastValid) { c.x = game.lastValid.x; c.y = game.lastValid.y; c.dirty = true; } game.placeOk = true; }
@@ -2884,7 +3070,7 @@ addEventListener('keydown', e => {
 // power slider (touch and mouse)
 const pw = $('power');
 const pwSet = e => { const r = $('pTrack').getBoundingClientRect(), hz = r.width > r.height; game.power = Math.max(0, Math.min(1, hz ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height)); updatePower(); };
-pw.addEventListener('pointerdown', e => { initAudio(); if (!isLocalTurn() || game.ghostAnim || game.show) return; pw.setPointerCapture(e.pointerId); game.drag = 'slider'; pwSet(e); });
+pw.addEventListener('pointerdown', e => { initAudio(); if (!isLocalTurn() || game.ghostAnim || game.show || game.cursorMode) return; pw.setPointerCapture(e.pointerId); game.drag = 'slider'; pwSet(e); });
 pw.addEventListener('pointermove', e => { if (game.drag === 'slider') pwSet(e); });
 pw.addEventListener('pointerup', () => { if (game.drag === 'slider') { game.drag = null; if (game.power > .02 && isLocalTurn()) shoot(shotFromPower()); else { game.power = 0; updatePower(); } } });
 // spin ball
@@ -3027,6 +3213,9 @@ function onNet(m) {
   } else if (m.t === 'state') {
     if (NET.host) return;
     if (game.phase === 'roll') game.pending = m; else applyState(m);
+  } else if (m.t === 'chold') { remoteHold(m.n, m.x, m.y);
+  } else if (m.t === 'cpos') { remotePos(m.x, m.y);
+  } else if (m.t === 'cdrop') { remoteDrop(m.n, m.x, m.y);
   } else if (m.t === 'card') { if (typeof m.p === 'number' && CARDS[m.id]) applyCard(m.p, m.id, m.arg, true); }
   else if (m.t === 'emote') bubble(String(m.e).slice(0, 20), 1 - game.me);
   else if (m.t === 'again') { game.theyAgain = true; $('endNote').textContent = matchOver() ? 'Your opponent wants to play again!' : 'Your opponent is ready for the next game!'; if (game.wantAgain) rematch(); }
