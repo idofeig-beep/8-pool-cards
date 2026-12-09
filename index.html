@@ -266,7 +266,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big o" data-go="sSkins" id="bSkins">Skins</button>
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 28</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 30</div>
     </div>
     <div class="scr hidden" id="sSkins">
       <div class="skinTop"><button class="btn skinBack" data-go="sMain" aria-label="Back">&#8249;</button><h2>Cues</h2><span></span></div>
@@ -1233,7 +1233,7 @@ function drawBalls(g, B, now, held) {
   for (const b of B) {
     if (held) continue;
     if (!b.on && !(b.sink >= 0 && b.sink < 1)) continue;
-    const k = b.on ? 1 : 1 - b.sink, z = b.on && b.z > 0 ? b.z : 0, f = 1 / (1 + z / 120), sx = b.x + z * .45, sy = b.y + z * .6;
+    const k = b.on ? 1 : 1 - b.sink, z = b.on && b.z > 0 ? b.z : 0, f = 1 / (1 + z / 120), gx = b.lx != null ? b.lx : b.x, gy = b.ly != null ? b.ly : b.y, sx = gx + (b.lx != null ? 0 : z * .45), sy = gy + (b.ly != null ? 0 : z * .6);
     g.globalAlpha = .45 * k * f; g.drawImage(view.shadow, sx + R * .3 - R * 1.25, sy + R * .42 - R * 1.2, R * 2.5, R * 2.4);
     if (!z) { g.globalAlpha = .55 * k; g.drawImage(view.shadow, b.x + R * .12 - R * .95, b.y + R * .16 - R * .95, R * 1.9, R * 1.9); }
   }
@@ -1927,7 +1927,7 @@ function applyCard(p, id, arg, fromNet) {
   if (id === 'web') { S.webs = S.webs.filter(w => w.k !== arg); S.webs.push({ k: arg, turns: CARDS.web.turns }); syncWebs(S); }
   if (id === 'ghost') S.ghost = true;
   if (id === 'sab') S.sab = 1 - p;                                   // their next shot goes wide
-  if (id === 'camo') { S.camo = 1 - p; S.camoLeft = 2; }             // lasts through their next turn
+  if (id === 'camo') { S.camo = 1 - p; S.camoOn = false; S.camoKey = (S.camoKey || 0) + 1; }   // switches on when your turn ends, lasts their turn
   if (id === 'short') S.short = 1 - p;                               // their next turn ends after one ball
   if (id === 'aim') S.aim = p;                                       // for the rest of your turn
   if (game.mode === 'online' && !fromNet) NET.send({ t: 'card', p, id, arg });
@@ -1984,8 +1984,7 @@ function fxKick() { if (!FX.raf) { FX.last = 0; FX.raf = requestAnimationFrame(f
 function playCardFx(id, k, src, faceDown, who) {
   const T0 = performance.now(), FLY = 380, REST = 420, DIS = 900;
   if (id === 'web') FX.netAt[k] = T0 + FLY + REST + DIS * .75;
-  FX.busyUntil = T0 + FLY + REST + DIS + (id === 'ghost' ? GH.TOTAL * 1000 + 100 : id === 'cursor' ? SHOW_T.cursorThrow * 1000 + 100 : SHOW_T[id] ? SHOW_T[id] * 1000 + 100 : 300);
-  if (id === 'camo') FX.camoAt = T0 + FLY + REST + DIS + 520;   // the balls go grey while the curtain is shut
+  FX.busyUntil = T0 + FLY + REST + DIS + (id === 'ghost' ? GH.TOTAL * 1000 + 100 : id === 'cursor' ? SHOW_T.cursorThrow * 1000 + 100 : id !== 'camo' && SHOW_T[id] ? SHOW_T[id] * 1000 + 100 : 300);
   // it lands in the middle of the table
   const land = toScreen(0, 0);
   const cw = Math.max(64, Math.min(150, 220 * view.sc)), ch = cw / .7;
@@ -2034,7 +2033,7 @@ function playCardFx(id, k, src, faceDown, who) {
     el.style.maskImage = el.style.webkitMaskImage = url; el.style.maskSize = el.style.webkitMaskSize = '100% 100%';
     fxKick();
     if (t < 1) requestAnimationFrame(step);
-    else { el.remove(); if (id === 'ghost') startGhostAnim(who); else if (id === 'cursor') startShow('cursorThrow', who); else if (SHOW_T[id]) startShow(id, who); }
+    else { el.remove(); if (id === 'ghost') startGhostAnim(who); else if (id === 'cursor') startShow('cursorThrow', who); else if (id === 'camo') { if (who === myHandIndex() || game.mode === 'local') toast('Camouflage is ready: it starts when your turn ends'); } else if (SHOW_T[id]) startShow(id, who); }
   };
   requestAnimationFrame(step);
   if (id === 'web') setTimeout(() => play('web', 1, 1), FX.netAt[k] - T0);
@@ -2152,7 +2151,7 @@ function newVisit() {
   S.run = 0; S.ghost = false;
   const prev = 1 - S.turn;
   if (S.short === prev) S.short = -1;                                // their short turn is over
-  if (S.camoLeft > 0 && --S.camoLeft === 0) S.camo = -1;
+  if (S.camo >= 0) { if (S.camoOn && S.turn !== S.camo) { S.camo = -1; S.camoOn = false; } else if (!S.camoOn && S.turn === S.camo) S.camoOn = true; }
   S.aim = -1;
   // every 2nd turn you get, you draw a card at the start of it (max 3), so you can use it right away
   const p = S.turn; S.visits[p] = (S.visits[p] || 0) + 1;
@@ -2476,7 +2475,7 @@ function beginCursor(p) {
   const pl = game.players[p];
   game.cursorMode = { p, held: null, done: false, remote: pl.type === 'remote', ai: pl.type === 'ai' };
   if (game.cursorMode.ai) aiCursorMove(p);
-  else if (!game.cursorMode.remote) toast('Pick up any ball and drop it where you want');
+  else if (!game.cursorMode.remote) toast('Click a ball to pick it up, click again to drop it');
   cursorCss();
 }
 function cursorCss() {
@@ -2489,14 +2488,15 @@ function ballAt(w) { let best = null, bd = (R * 1.35) ** 2; for (const b of game
 function nearestFree(x, y, self) {
   const ok = (px, py) => Math.abs(px) <= HL - R - 2 && Math.abs(py) <= HW - R - 2 &&
     game.B.every(b => b === self || !b.on || (b.x - px) ** 2 + (b.y - py) ** 2 > 4.3 * R * R) &&
-    TABLE.pockets.every(p => (p.x - px) ** 2 + (p.y - py) ** 2 > (p.r + R * 1.1) ** 2);
+    TABLE.pockets.every(p => (p.x - px) ** 2 + (p.y - py) ** 2 > (p.r + R * .45) ** 2);
   x = clampX(x); y = clampY(y);
   if (ok(x, y)) return { x, y };
   for (let r = 6; r < 1400; r += 6) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; if (ok(px, py)) return { x: px, y: py }; }
   return { x, y };
 }
 function cursorDown(w) {
-  const M = game.cursorMode; if (!M || M.held || M.done || M.remote || M.ai) return;
+  const M = game.cursorMode; if (!M || M.done || M.remote || M.ai) return;
+  if (M.held) { cursorMoveTo(w); cursorUp(); return; }            // second click drops it here
   const b = ballAt(w); if (!b) return;
   M.held = { b }; play('click', .35, 1.5); cursorCss();
 }
@@ -2506,7 +2506,8 @@ function cursorMoveTo(w) {
     if (game.mode === 'online' && (!M.sent || performance.now() - M.sent > 70)) { M.sent = performance.now(); NET.send({ t: 'cpos', x: w.x, y: w.y }); }
     return;
   }
-  const b = M.held.b; b.x = clampX(w.x); b.y = clampY(w.y); b.dirty = true;
+  const b = M.held.b, ex = HL + CUSH_W + RAIL_W, ey = HW + CUSH_W + RAIL_W;
+  b.x = Math.max(-ex, Math.min(ex, w.x)); b.y = Math.max(-ey, Math.min(ey, w.y)); b.dirty = true;
   if (game.mode === 'online' && (!M.sent || performance.now() - M.sent > 70)) { M.sent = performance.now(); NET.send({ t: 'chold', n: b.n, x: b.x, y: b.y }); }
 }
 function cursorUp() {
@@ -2517,7 +2518,8 @@ function cursorUp() {
 }
 function dropBall(b, x, y) {
   const M = game.cursorMode; if (!M) return;
-  b.x = x; b.y = y; b.dirty = true; M.held = null; M.done = true; M.drop = { b, t0: performance.now(), z0: Math.max(b.z || 0, 40) };
+  M.held = null; M.done = true; M.drop = { b, t0: performance.now(), z0: Math.max(b.z || 0, 40), fx: b.x, fy: b.y, tx: x, ty: y };
+  b.lx = b.ly = null;
   cursorCss();
 }
 // the other player's hand: follows their messages
@@ -2546,11 +2548,11 @@ function cursorTick(dt) {
       if (u >= 1) dropBall(A.b, A.to.x, A.to.y);
     }
   }
-  if (M.held) { const b = M.held.b; b.z = (b.z || 0) + (LIFT_Z - (b.z || 0)) * Math.min(1, dt * 9); }
+  if (M.held) { const b = M.held.b; b.z = (b.z || 0) + (LIFT_Z - (b.z || 0)) * Math.min(1, dt * 9); const sp = nearestFree(b.x, b.y, b); b.lx = sp.x; b.ly = sp.y; }
   if (M.drop) {
     const D = M.drop, t = (now - D.t0) / 1000, b = D.b;
-    if (t < .26) b.z = D.z0 * (1 - t / .26) ** 2;
-    else if (t < .46) { if (!D.l1) { D.l1 = 1; play('rail1', .5, 1.3); play('click', .5, .8); } b.z = 36 * Math.sin(Math.PI * (t - .26) / .2); }
+    if (t < .26) { const e = ease(t / .26); b.x = lerp(D.fx, D.tx, e); b.y = lerp(D.fy, D.ty, e); b.dirty = true; b.z = D.z0 * (1 - t / .26) ** 2; }
+    else if (t < .46) { b.x = D.tx; b.y = D.ty; if (!D.l1) { D.l1 = 1; play('rail1', .5, 1.3); play('click', .5, .8); } b.z = 36 * Math.sin(Math.PI * (t - .26) / .2); }
     else { if (!D.l2) { D.l2 = 1; play('click', .25, .9); } b.z = 0; const p = M.p; game.cursorMode = null; cursorCss(); startShow('cursorBack', p); }
   }
 }
@@ -2634,6 +2636,7 @@ function beginTurn(first) {
   const S = game.S;
   if (S.winner >= 0) return endGame();
   game.phase = 'aim'; game.power = 0; game.call = null; game.lockAim = null; game.remote = null; setSpin(0, 0);
+  if (S.camo >= 0 && S.camoOn && game.camoSeen !== S.camoKey) { game.camoSeen = S.camoKey; startShow('camo', 1 - S.camo); FX.camoAt = performance.now() + 520; FX.busyUntil = performance.now() + SHOW_T.camo * 1000; }
   game.turnLeft = TURN_T; game.aiPlan = null; game.ai = null;
   const c = game.B[0];
   if (!c.on) { const f = freeSpot(game.B.filter(b => b.n), HEAD_X, 0, -1); c.x = f.x; c.y = f.y; c.on = true; c.sink = -1; c.dirty = true; }
@@ -2938,20 +2941,17 @@ function drawGuide(g, c, aim, call) {
   ol(() => { g.beginPath(); g.arc(gx, gy, R, 0, Math.PI * 2); }, bad ? 'rgba(255,90,80,1)' : 'rgba(255,255,255,.95)', 2.2);
   g.lineWidth = 2.2 * px; g.strokeStyle = bad ? 'rgba(255,90,80,1)' : 'rgba(255,255,255,.95)';
   if (bad) { const q = R * .5; g.beginPath(); g.moveTo(gx - q, gy - q); g.lineTo(gx + q, gy + q); g.moveTo(gx + q, gy - q); g.lineTo(gx - q, gy + q); g.stroke(); return; }
-  const len = mode === 2 ? 128 : 70;
+  const len = (mode === 2 ? 128 : 70) * .85;   // 15% shorter
   if (r.hit.type === 'ball') {
     const b = r.hit.ball; let nx = b.x - gx, ny = b.y - gy; const l = Math.hypot(nx, ny); nx /= l; ny /= l;
     const cs = Math.max(0, nx * aim.dx + ny * aim.dy);
     ol(() => { g.beginPath(); g.moveTo(b.x + nx * R, b.y + ny * R); g.lineTo(b.x + nx * (R + len * (.35 + .65 * cs)), b.y + ny * (R + len * (.35 + .65 * cs))); }, 'rgba(255,255,255,.95)', 2);
     let tx = aim.dx - cs * nx, ty = aim.dy - cs * ny; const tl = Math.hypot(tx, ty);
     if (tl > .02) { tx /= tl; ty /= tl; const ln = len * .6 * Math.sqrt(1 - cs * cs); ol(() => { g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + tx * ln, gy + ty * ln); }, 'rgba(255,255,255,.6)', 1.6); }
-  } else if (r.hit.type === 'rail') {
-    const { nx, ny } = r.hit, d = aim.dx * nx + aim.dy * ny, rx = aim.dx - 2 * d * nx, ry = aim.dy - 2 * d * ny, ln = len * .6;
-    ol(() => { g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + rx * ln, gy + ry * ln); }, 'rgba(255,255,255,.6)', 1.6);
   }
 }
 
-function camoOn() { const S = game.S; return !!S && S.camo >= 0 && performance.now() > (FX.camoAt || 0); }
+function camoOn() { const S = game.S; return !!S && S.camo >= 0 && !!S.camoOn && performance.now() > (FX.camoAt || 0); }
 // Aim Bot: neon green lines that follow the shot as far as they can: off cushions, and the object ball all the way
 function drawAimBot(g, c, aim, r) {
   const px = 1 / view.sc, G = '#3dff7a';
@@ -3055,7 +3055,7 @@ function aimAt(w) { const c = game.B[0]; const dx = w.x - c.x, dy = w.y - c.y, l
 cv.addEventListener('pointerdown', e => {
   initAudio(); if (snd.ctx && snd.ctx.state === 'suspended') snd.ctx.resume();
   if (!isLocalTurn() || game.ghostAnim || game.show) return;
-  if (game.cursorMode) { cursorDown(toWorld(e.clientX, e.clientY)); try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
+  if (game.cursorMode) { cursorDown(toWorld(e.clientX, e.clientY)); return; }
   const w = toWorld(e.clientX, e.clientY), c = game.B[0], S = game.S;
   if (game.cardMode) {
     const k = TABLE.pockets.findIndex(p => { const h = holeOf(p); return Math.hypot(w.x - h.x, w.y - h.y) < h.r + 50; });
@@ -3109,7 +3109,7 @@ cv.addEventListener('pointermove', e => {
   }
 });
 const endDrag = e => {
-  if (game.cursorMode && game.cursorMode.held) { cursorUp(); return; }
+  if (game.cursorMode) return;
   if (game.drag === 'aimtouch' && game.touch && game.touch.moved < 10 && isLocalTurn()) aimAt(toWorld(e.clientX, e.clientY));
   if (game.drag === 'pull') { if (game.power > .02 && isLocalTurn()) shoot(shotFromPower()); else { game.power = 0; updatePower(); } }
   if (game.drag === 'place') { const c = game.B[0]; if (!game.placeOk && game.lastValid) { c.x = game.lastValid.x; c.y = game.lastValid.y; c.dirty = true; } game.placeOk = true; }
