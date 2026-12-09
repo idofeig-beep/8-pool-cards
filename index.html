@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 body.scary #c,body.scary #hud,body.scary #condBtn,body.scary #power{filter:grayscale(.85) brightness(.72) contrast(1.08)}
 body.scary #hand{filter:grayscale(.5) brightness(.8)}
 #fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:6;pointer-events:none}
-#cardWhy{min-height:18px;font-size:14px;color:#ffd21f;font-weight:600;text-align:center}
+#cardWhy{min-height:22px;font:800 17px 'Playpen Sans',sans-serif;color:#ffd21f;-webkit-text-stroke:.18em #000;paint-order:stroke fill;text-align:center}
 </style>
 <div id="hand" class="hidden"></div>
 <button id="condBtn" class="hidden" aria-label="Card conditions: how you get cards"><span>Cards<br>Conditions</span></button>
@@ -266,7 +266,7 @@ input[type=range]{width:100%;accent-color:var(--brass);height:30px}
       <button class="big r" data-go="sOffline">Play 8 Pool<br>Offline</button>
       <button class="big o" data-go="sSkins" id="bSkins">Skins</button>
       <button class="big g" data-go="sRules">Rules</button>
-      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 31</div>
+      <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)">version 32</div>
     </div>
     <div class="scr hidden" id="sSkins">
       <div class="skinTop"><button class="btn skinBack" data-go="sMain" aria-label="Back">&#8249;</button><h2>Cues</h2><span></span></div>
@@ -704,7 +704,7 @@ function resolveShot(S, ev, B, preOn, called, practice) {
     else {
       const p8 = ev.pocketed.find(p => p.n === 8).p;
       if (clearedBefore && !foul && (called == null || called === p8)) { S.winner = me; S.reason = 'Sank the 8 ball'; }
-      else { S.winner = op; S.reason = foul ? 'Fouled on the 8' : !clearedBefore ? '8 ball sunk too early' : '8 ball in the wrong pocket'; }
+      else { S.winner = op; S.reason = foul === 'Scratch' ? 'Scratched on the 8: the cue ball went in too' : foul ? `Foul on the 8 (${foul.toLowerCase()})` : !clearedBefore ? '8 ball sunk before clearing your group' : '8 ball in the wrong pocket'; }
       S.isBreak = false; S.shots++;
       return { msgs, foul, respot8: false, over: true };
     }
@@ -1902,15 +1902,23 @@ function closeCard() { if (handUI.view) scary(false); handUI.view = null; $('car
 function flipCard() { if (!handUI.view) return; handUI.flipped = !handUI.flipped; $('bigCard').classList.toggle('flipped', handUI.flipped); play('ui', .25, 1.3); }
 function cardBlockReason() {
   const S = game.S;
-  if (!isLocalTurn() || myHandIndex() !== S.turn) return 'You can use cards on your turn';
   if (S.isBreak) return 'Cards can be used after the break';
+  if (!isLocalTurn() || myHandIndex() !== S.turn) return 'You can use cards on your turn';
+  if (game.phase !== 'aim') return 'Wait for the balls to stop';
+  if (game.show || game.ghostAnim || game.cursorMode || game.cardMode) return 'Wait for the last card to finish';
   if (S.usedCard) return 'One card per turn';
   return '';
 }
 function updateUseButton() { const why = cardBlockReason(); $('cardUse').disabled = !!why; $('cardWhy').textContent = why; }
 function useViewedCard() {
   if (!handUI.view) return;
-  const why = cardBlockReason(); if (why) { $('cardWhy').textContent = why; return; }
+  const why = cardBlockReason();
+  if (why) {
+    $('cardWhy').textContent = why; play('click', .4, .6);
+    $('bigWrap').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-14px)' }, { transform: 'translateX(12px)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' });
+    $('cardWhy').animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+    return;
+  }
   const { id } = handUI.view; closeCard();
   if (id === 'web') { game.cardMode = { id }; updateHud(); toast('Choose a pocket for the Net Blocker'); }
   else applyCard(game.S.turn, id);
